@@ -10,6 +10,7 @@ It uses the same connection setup as the Buzzer app (PeerJS), so it works on Git
 | `index.html` | Teacher hub (open this on your computer) |
 | `student.html` | Student app (opened on the iPad from the QR code) |
 | `shared.js` | Shared code: pictures, default timetable, timers, connection settings |
+| `brain.js` | The Teacher Brain notes (neurodiversity research, strategies, NZ links) and its graph view |
 | `images/` | Optional pictures (see below). Any missing picture shows an emoji instead. |
 
 ## Setting it up
@@ -37,6 +38,12 @@ Keep the hub open in **one** tab during the day. If the hub is closed, the iPad 
 - **Behaviour & letter**: a coloured timeline of the day split into Morning / Middle / Afternoon. You can add or remove records and write a comment, then **print the end-of-day letter** (A4, in colour, with a parent signature line).
   - The behaviour colour is also recorded automatically at morning tea, lunch and home time.
 - **To-do, Step guides, Passwords, Settings**: Settings has backup/restore. **Back up now and then.** All data lives in that browser on that computer.
+- **🧠 Teacher Brain**: an Obsidian-style linked knowledge base with 40 notes. It works even before you add a student (button on the welcome screen).
+  - **Conditions covered:** autism, ADHD, dyslexia, dyscalculia, DCD/dyspraxia, DLD, sensory processing, anxiety, Tourette syndrome, FASD and twice-exceptional learners.
+  - **Strategies:** each one has an evidence rating (strong / good / mixed / not supported) and a "myths & cautions" section.
+  - **NZ support:** SENCO/LSC, RTLB, Ministry learning support, TKI guides and NZ organisations.
+  - **How it works:** click dots on the graph or the purple [[links]] to move between notes. Each note shows what links to it and lists its sources. You can add **My notes** on any page; they're saved on this computer.
+  - **To add or edit notes:** change `brain.js`. Each note is one block, and links are written `[[note-id]]`.
 
 ---
 

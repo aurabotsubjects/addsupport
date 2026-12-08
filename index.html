@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Add Support · Teacher Hub</title>
+<link rel="icon" href="images/icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>if(typeof Peer==='undefined'){ document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>'); }</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="shared.js"></script>
+<script src="brain.js"></script>
 <style>
 :root{
   --bg:#F3EFE7; --card:#FFFFFF; --ink:#23313F; --muted:#6B7785; --line:#E4DED2;
@@ -149,17 +151,63 @@ header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var
 .letter .cm{border:1.5px solid #E4DED2;border-radius:12px;padding:14px;margin-top:16px;min-height:80px;white-space:pre-wrap;line-height:1.5}
 .letter .sig{margin-top:30px;display:flex;justify-content:space-between;font-size:14px}
 .letter ul{margin:6px 0;padding-left:20px;line-height:1.6}
+
+/* ---------- Teacher Brain ---------- */
+.wrap.brainmode{grid-template-columns:1fr}
+.wrap.brainmode .side{display:none}
+.tab.brtab{margin-left:auto;color:var(--lav)}
+.tab.brtab.on{color:var(--ink)}
+.brbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px}
+.brbar input{flex:1;min-width:240px}
+.brchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.brchip{padding:6px 11px;border-radius:999px;background:var(--bg);font-size:13px;display:flex;align-items:center;gap:6px;opacity:.5}
+.brchip.on{opacity:1;box-shadow:inset 0 0 0 1.5px var(--line)}
+.brchip i,.brgh i,.brkey i,.brev i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.brkey{display:flex;gap:10px;font-size:12px;color:var(--muted);margin-left:8px}
+.brkey span{display:flex;align-items:center;gap:4px}
+.brgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.brgrid{grid-template-columns:1fr}}
+.brgraphcard{padding:12px;position:sticky;top:80px}
+#brCv{width:100%;height:440px;display:block;background:radial-gradient(circle at 50% 45%,#FBF9F4,#F3EFE7);border-radius:12px;touch-action:none}
+.brhint{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 4px}
+.brlist{max-height:240px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px;margin-top:6px}
+.brg{display:flex;flex-direction:column}
+.brgh{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;align-items:center;gap:6px;margin:8px 0 3px}
+.brg button{text-align:left;padding:4px 8px;border-radius:7px;font-size:13px}
+.brg button:hover{background:var(--bg)}
+.brg button.on{background:var(--teal-soft);font-weight:600}
+.brnote{padding:24px 28px;line-height:1.6;max-height:calc(100vh - 120px);overflow:auto}
+.brnote h2{margin:8px 0 10px;font-size:24px;line-height:1.25}
+.brtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.brtype{color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;font-weight:600}
+.brev{font-size:12px;padding:2px 10px;border-radius:999px;border:1.5px solid;display:flex;align-items:center;gap:6px;font-weight:600}
+.brbody h4,.brsec{margin:18px 0 6px;font-size:15px;color:var(--teal)}
+.brbody p{margin:8px 0}
+.brbody ul,.brbody ol{margin:6px 0;padding-left:22px}
+.brbody li{margin:3px 0}
+.brbody blockquote{margin:12px 0;padding:10px 14px;background:var(--lav-soft);border-radius:10px;font-size:14px}
+.brbody table{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+.brbody th,.brbody td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.brbody th{background:var(--bg)}
+a.wl{color:#5B53A0;background:var(--lav-soft);padding:0 4px;border-radius:5px;cursor:pointer;text-decoration:none;font-weight:500}
+a.wl:hover{background:#DAD5F0}
+.brback{display:flex;flex-wrap:wrap;gap:6px}
+.brback a.wl{padding:3px 9px;font-size:13px}
+.brsrc{font-size:13px;padding-left:20px}
+.brsrc a{color:var(--teal)}
+#brMy{width:100%;resize:vertical}
+.brdisc{font-size:12px;margin-top:14px}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><i>A</i>Add Support <small id="roomLbl"></small></div>
+  <div class="brand"><img src="images/icon.png" alt="" style="width:32px;height:32px;border-radius:9px">Add Support <small id="roomLbl"></small></div>
   <div class="stabs" id="stabs"></div>
   <span class="hubstat" id="hubstat">Starting…</span>
   <button class="btn p" onclick="showQR()">📱 Connect iPad</button>
 </header>
 
-<div class="welcome" id="welcome" style="display:none"><div class="e">🧭</div><h1>Welcome to Add Support</h1><p class="muted">Add your first student to set up their schedule, behaviour chart and iPad link.</p><button class="btn p" onclick="addStudent()">+ Add a student</button></div>
+<div class="welcome" id="welcome" style="display:none"><div class="e">🧭</div><h1>Welcome to Add Support</h1><p class="muted">Add your first student to set up their schedule, behaviour chart and iPad link.</p><button class="btn p" onclick="addStudent()">+ Add a student</button><p style="margin-top:18px"><button class="btn" onclick="openBrain()">🧠 Explore the Teacher Brain</button></p></div>
 <div class="wrap" id="wrap">
   <div>
     <div class="tabs" id="tabs">
@@ -170,6 +218,7 @@ header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var
       <button class="tab" data-t="steps">Step guides</button>
       <button class="tab" data-t="pw">Passwords</button>
       <button class="tab" data-t="set">Settings</button>
+      <button class="tab brtab" data-t="brain">🧠 Teacher Brain</button>
     </div>
 
     <!-- LIVE -->
@@ -261,6 +310,8 @@ header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var
     </div>
 
     <!-- SETTINGS -->
+    <div class="pane" id="p-brain"></div>
+
     <div class="pane" id="p-set">
       <div class="card"><h3>This student</h3>
         <div class="row">Name <input id="setName" onchange="saveSettings()"></div>
@@ -403,16 +454,20 @@ function showQR(){
 }
 
 /* ---------- tabs ---------- */
-$('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(!b) return; tab=b.dataset.t; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab)); renderPane(); });
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(!b) return; tab=b.dataset.t; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab)); $('wrap').classList.toggle('brainmode',tab==='brain'); if(!cur()&&tab!=='brain'){ renderAll(); return; } renderPane(); });
 function renderAll(){
   renderTabs();
   const st=cur();
-  $('welcome').style.display = st?'none':'block'; $('wrap').style.display = st?'':'none';
-  if(!st) return;
+  const brainOnly = !st && tab==='brain';
+  $('welcome').style.display = (st||brainOnly)?'none':'block'; $('wrap').style.display = (st||brainOnly)?'':'none';
+  $('wrap').classList.toggle('brainmode', tab==='brain');
+  if(!st && !brainOnly) return;
+  if(!st){ renderPane(); return; }
   $('chatWho').textContent='with '+st.name;
   renderPane(); renderChat();
 }
-function renderPane(){ ({live:renderLive,sched:renderSched,beh:renderBeh,todo:renderTodo,steps:renderSteps,pw:renderPw,set:renderSet})[tab](); }
+function openBrain(){ tab='brain'; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t==='brain')); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-brain')); renderAll(); }
+function renderPane(){ ({live:renderLive,sched:renderSched,beh:renderBeh,todo:renderTodo,steps:renderSteps,pw:renderPw,set:renderSet,brain:renderBrain})[tab](); }
 
 /* ---------- LIVE ---------- */
 const subjOptions = sel => Object.entries(ICONS.subjects).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v.e} ${v.n}</option>`).join('');
