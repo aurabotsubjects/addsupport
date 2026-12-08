@@ -1,0 +1,109 @@
+# Add Support — Room 14
+
+A calm, visual support app for students who need extra structure (autism / ADHD).
+The **teacher hub** runs on your computer. The **student app** runs on their iPad and connects by scanning a QR code.
+It uses the same connection setup as the Buzzer app (PeerJS), so it works on GitHub Pages with no server.
+
+## Files
+| File | What it is |
+|---|---|
+| `index.html` | Teacher hub (open this on your computer) |
+| `student.html` | Student app (opened on the iPad from the QR code) |
+| `shared.js` | Shared code: pictures, default timetable, timers, connection settings |
+| `images/` | Optional pictures (see below). Any missing picture shows an emoji instead. |
+
+## Setting it up
+1. Upload the whole `addsupport` folder to GitHub (e.g. in your `aurabotsubjects` account) and turn on GitHub Pages.
+2. Open the hub from the GitHub Pages address, e.g. `https://aurabotsubjects.github.io/addsupport/`.
+   (Opening it as a file on your Mac won't work for the iPad.)
+3. Click **+ Add student**, then **Connect iPad**, and scan the QR code with the iPad camera.
+4. On the iPad: Share → **Add to Home Screen**. From then on it opens like an app called "My Day" and reconnects by itself whenever the hub is open.
+
+Keep the hub open in **one** tab during the day. If the hub is closed, the iPad keeps showing the timetable, clock and timers. Messages and feelings it sends wait and go through when the hub is open again.
+
+## What's on the student's iPad
+- **Home**: the current lesson with a big visual timer, what's next, countdown timers to morning tea, lunch and home time, a First/Then board, their behaviour colour, and three big buttons (I need help / I need a break / I'm finished).
+- **Big clock**: tap the time at the top for a full-screen clock and date.
+- **My day / Week**: a large picture timetable. Tap any lesson to open a full-screen visual timer.
+- **To-do**: a tick list that you set up. Ticks show up live on the hub.
+- **Steps**: step-by-step guides for routines (one big step at a time).
+- **Feelings**: pick a feeling and how big it is, then send it to you. Includes calm tools: breathing, ask for a break, and a "too noisy" button.
+- **Messages**: chat with quick-reply buttons.
+- **Passwords**: appear only when you open them from the hub, then hide again by themselves.
+
+## What's on the teacher hub
+- **Today (live)**: whether the iPad is connected, behaviour buttons (Green / Orange / Red plus a note, all time-stamped), heads-up alerts ("A change is coming in 5 minutes"), timers you can send, the First/Then board, a note for today, a live feelings feed, and an activity log of what they open and do.
+- **Schedule**: an editor for each day of the week, plus the break times that drive the countdowns. You can copy a day to the whole week, or copy the week to another student.
+- **Behaviour & letter**: a coloured timeline of the day split into Morning / Middle / Afternoon. You can add or remove records and write a comment, then **print the end-of-day letter** (A4, in colour, with a parent signature line).
+  - The behaviour colour is also recorded automatically at morning tea, lunch and home time.
+- **To-do, Step guides, Passwords, Settings**: Settings has backup/restore. **Back up now and then.** All data lives in that browser on that computer.
+
+---
+
+## Pictures — ChatGPT prompts
+
+Make every picture with the same style line so they all match. Save each one as a **PNG with a transparent background**, square (1024×1024 is fine), using the **exact file name** listed below, in the folder shown. Each picture replaces its emoji as soon as it's uploaded.
+
+### Style line (paste at the start of every prompt)
+> Flat vector icon, single centred object, soft rounded shapes, gentle muted colour palette (sage green, slate blue, warm sand, soft teal, lavender, muted coral), subtle shading, thick clean outline in dark slate, no text, no letters, plain transparent background, modern and calm, suitable for a 10-year-old but not babyish or cartoon-cute, consistent icon set style.
+
+**Tip:** ask for 4 at a time: *"Using that style, make these 4 icons as separate images: …"*. Then ask: *"Keep exactly the same style for the next set."*
+
+### `images/subjects/` — timetable pictures
+| File | Prompt (after the style line) |
+|---|---|
+| devotions.png | an open Bible with a soft glowing bookmark ribbon |
+| bible.png | a closed Bible with a simple cross on the cover |
+| chapel.png | a small simple chapel building with a cross on the roof |
+| maths.png | a calculator with a ruler and a pencil |
+| reading.png | an open storybook with a few pages turning |
+| writing.png | a pencil writing a line on a notebook page |
+| spelling.png | three letter tiles in a row (blank tiles, no letters) beside a pencil |
+| topic.png | a globe on a stand with a small magnifying glass |
+| science.png | a conical flask with bubbles and a leaf |
+| tereo.png | a speech bubble decorated with a simple koru spiral pattern |
+| pe.png | a soccer ball and a whistle |
+| sport.png | running shoes with motion lines |
+| art.png | a paint palette with a brush |
+| music.png | a ukulele with two music notes |
+| library.png | a neat stack of three books |
+| computers.png | an iPad tablet showing a simple app grid |
+| assembly.png | a microphone on a stand in front of rows of seats |
+| quiet.png | over-ear headphones with soft calm waves |
+| groupwork.png | three simple figures sitting around a table |
+| morningtea.png | a lunchbox with an apple and a drink bottle |
+| lunch.png | a sandwich, an apple and a drink bottle on a tray |
+| break.png | a park bench under a tree |
+| hometime.png | a school bag next to a house with a path |
+| trip.png | a school bus |
+| other.png | a simple star badge |
+
+### `images/moods/` — feelings
+For feelings, use this extra line: *"a friendly round face icon (simple, not emoji-yellow — use a soft warm skin-neutral peach tone), clear readable expression, same icon style"*.
+| File | Expression |
+|---|---|
+| happy.png | a relaxed genuine smile |
+| calm.png | eyes gently closed, soft content smile, small leaf nearby |
+| excited.png | big open smile, raised eyebrows, small sparkles |
+| proud.png | confident smile, chin slightly up, small star nearby |
+| tired.png | droopy half-closed eyes, small yawn |
+| confused.png | one raised eyebrow, small question-mark-shaped swirl (no text) |
+| worried.png | eyebrows tilted up in the middle, small frown |
+| sad.png | downturned mouth, a single small tear |
+| frustrated.png | tight lips, eyebrows pulled down, small scribble cloud above the head |
+| angry.png | eyebrows down, frowning, face slightly red-tinted (not scary) |
+| overwhelmed.png | wide eyes, tangled scribble lines swirling around the head |
+| noisy.png | hands covering ears, eyes squeezed shut, sound waves around |
+
+### `images/behaviour/` — behaviour chart
+These sit inside a coloured circle, so draw them in **white only** (single-colour white icon, transparent background).
+| File | Prompt |
+|---|---|
+| green.png | white thumbs-up icon, simple and bold |
+| orange.png | white bell icon (a gentle reminder), simple and bold |
+| red.png | white open hand "stop and reset" icon, calm not angry, simple and bold |
+
+### App icon (optional)
+> Style line + "an app icon: a calm teal rounded square containing a simple white compass rose combined with a small checkmark, minimal, flat." Save as `images/icon.png`.
+
+Step-guide pictures use emojis typed straight into the hub (e.g. `🎒 Hang up your bag`), so you don't need to make images for those.

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add Support · Teacher Hub</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>if(typeof Peer==='undefined'){ document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>'); }</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="shared.js"></script>
+<style>
+:root{
+  --bg:#F3EFE7; --card:#FFFFFF; --ink:#23313F; --muted:#6B7785; --line:#E4DED2;
+  --teal:#4E8F93; --teal-soft:#DCECEC; --sage:#7FA88B; --sage-soft:#E4EFE6;
+  --sand:#EFE6D3; --lav:#8E86BE; --lav-soft:#E9E6F5; --peach:#E3A27F; --peach-soft:#F8E6DB;
+  --shadow:0 1px 0 rgba(35,49,63,.05), 0 6px 18px rgba(35,49,63,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Lexend',system-ui,sans-serif;font-size:15px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);border-color:transparent}
+.btn{padding:9px 16px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);font-weight:500}
+.btn:hover{border-color:var(--teal)}
+.btn.p{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn.s{padding:6px 10px;font-size:13px}
+.btn.d{color:#B0574D}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px}
+.brand i{width:30px;height:30px;border-radius:9px;background:var(--teal);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal}
+.brand small{font-weight:400;color:var(--muted);font-size:13px}
+.stabs{display:flex;gap:6px;flex:1;overflow:auto;margin-left:14px}
+.stab{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--bg);font-weight:500;white-space:nowrap;position:relative}
+.stab.on{background:var(--ink);color:#fff}
+.stab .dot{width:9px;height:9px;border-radius:50%;background:#C9C3B6}
+.stab .dot.on{background:#6FC08A}
+.stab .flag{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--peach);border:2px solid #fff;display:none}
+.stab .flag.on{display:block}
+.hubstat{font-size:13px;color:var(--muted)}
+.wrap{display:grid;grid-template-columns:1fr 380px;gap:18px;padding:18px 22px;max-width:1500px;margin:0 auto}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}}
+.tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:9px 16px;border-radius:10px;font-weight:500;color:var(--muted)}
+.tab.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px}
+.card h3 .r{margin-left:auto;display:flex;gap:6px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:800px){.grid2{grid-template-columns:1fr}}
+.pane{display:none}.pane.on{display:block}
+
+/* live */
+.status{display:flex;align-items:center;gap:16px}
+.status .big{font-size:40px}
+.bbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.bb{padding:16px 10px;border-radius:14px;font-weight:700;font-size:17px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.55;transition:.15s}
+.bb small{font-weight:400;font-size:12px;opacity:.9}
+.bb.on{opacity:1;box-shadow:0 0 0 4px rgba(35,49,63,.15)}
+.bb:hover{opacity:.9}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pre{padding:6px 11px;border-radius:999px;background:var(--bg);font-size:13px}
+.pre:hover{background:var(--teal-soft)}
+.feed{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.fi{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--bg)}
+.fi .e{font-size:26px}
+.fi .tm{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.fi.hard{background:var(--peach-soft)}
+.act{font-size:13px;display:flex;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.act span{color:var(--muted);width:70px;flex:none}
+
+/* chat side */
+.side{position:sticky;top:78px;align-self:start}
+.chatbox{display:flex;flex-direction:column;height:calc(100vh - 120px);min-height:420px}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.bub{max-width:82%;padding:9px 13px;border-radius:14px;line-height:1.35}
+.bub small{display:block;font-size:11px;opacity:.65;margin-top:2px}
+.bub.s{background:var(--bg);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.s.k{background:var(--peach-soft)}
+.bub.t{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.compose{display:flex;gap:8px;margin-top:8px}
+.compose input{flex:1}
+
+/* schedule editor */
+.days{display:flex;gap:6px;margin-bottom:12px}
+.srow{display:grid;grid-template-columns:96px 96px 46px 1.3fr 150px 1fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.srow .pv{font-size:24px;text-align:center}
+.srow.head{font-size:12px;color:var(--muted);font-weight:600}
+.srow input,.srow select{width:100%;padding:7px 8px}
+.ctl{display:flex;gap:2px}
+.ctl button{width:28px;height:30px;border-radius:8px;background:var(--bg)}
+.ctl button:hover{background:var(--teal-soft)}
+
+/* behaviour */
+.tl{display:flex;height:34px;border-radius:10px;overflow:hidden;background:var(--line);margin:8px 0 4px}
+.tl i{display:block;height:100%}
+.tlx{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.blog{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.bl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg)}
+.bl .sw{width:16px;height:16px;border-radius:50%}
+.sess{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.ses{border-radius:12px;padding:12px;text-align:center}
+.ses b{display:block;font-size:15px}
+
+/* lists */
+.li{display:grid;grid-template-columns:60px 1fr auto;gap:8px;align-items:center;margin-bottom:6px}
+.li.done input[type=text]{text-decoration:line-through;color:var(--muted)}
+.rcard{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.rcard textarea{width:100%;margin-top:8px;min-height:120px;line-height:1.6}
+.pw{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.pill.open{background:var(--lav);color:#fff}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(35,49,63,.45);display:none;align-items:center;justify-content:center;z-index:60}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:20px;padding:26px;max-width:520px;width:92vw;text-align:center}
+.qr{display:flex;justify-content:center;margin:16px 0}
+.qr img,.qr canvas{border-radius:10px}
+.link{font-size:12px;word-break:break-all;color:var(--muted);background:var(--bg);padding:8px;border-radius:8px}
+.warn{background:var(--peach-soft);border-radius:12px;padding:12px;margin:10px 0;text-align:left;font-size:14px}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:14px;max-width:360px;z-index:80;transform:translateY(20px);opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media print{#welcome{display:none!important}}
+.welcome{max-width:520px;margin:80px auto;text-align:center}
+.welcome .e{font-size:70px}
+
+/* print letter */
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  header,.wrap,.modal,.toast{display:none!important}
+  #printArea{display:block}
+  @page{size:A4;margin:14mm}
+}
+.letter{font-family:'Lexend',sans-serif;color:#23313F;max-width:720px;margin:0 auto}
+.letter .lh{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #4E8F93;padding-bottom:10px}
+.letter h1{margin:0;font-size:26px}
+.letter .ov{display:flex;align-items:center;gap:18px;margin:18px 0;padding:16px;border-radius:14px}
+.letter .ov .c{width:64px;height:64px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff}
+.letter .ov h2{margin:0;font-size:22px}
+.letter .tl{height:40px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.letter .ses,.letter .ov .c,.letter .ov,.letter .key i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.letter .key{display:flex;gap:18px;font-size:13px;margin-top:6px}
+.letter .key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.letter .cm{border:1.5px solid #E4DED2;border-radius:12px;padding:14px;margin-top:16px;min-height:80px;white-space:pre-wrap;line-height:1.5}
+.letter .sig{margin-top:30px;display:flex;justify-content:space-between;font-size:14px}
+.letter ul{margin:6px 0;padding-left:20px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i>A</i>Add Support <small id="roomLbl"></small></div>
+  <div class="stabs" id="stabs"></div>
+  <span class="hubstat" id="hubstat">Starting…</span>
+  <button class="btn p" onclick="showQR()">📱 Connect iPad</button>
+</header>
+
+<div class="welcome" id="welcome" style="display:none"><div class="e">🧭</div><h1>Welcome to Add Support</h1><p class="muted">Add your first student to set up their schedule, behaviour chart and iPad link.</p><button class="btn p" onclick="addStudent()">+ Add a student</button></div>
+<div class="wrap" id="wrap">
+  <div>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-t="live">Today (live)</button>
+      <button class="tab" data-t="sched">Schedule</button>
+      <button class="tab" data-t="beh">Behaviour &amp; letter</button>
+      <button class="tab" data-t="todo">To-do</button>
+      <button class="tab" data-t="steps">Step guides</button>
+      <button class="tab" data-t="pw">Passwords</button>
+      <button class="tab" data-t="set">Settings</button>
+    </div>
+
+    <!-- LIVE -->
+    <div class="pane on" id="p-live">
+      <div class="grid2">
+        <div class="card"><h3>On their screen now</h3><div id="liveNow"></div></div>
+        <div class="card"><h3>Behaviour right now</h3>
+          <div class="bbtns" id="bbtns"></div>
+          <div class="row"><input id="bNote" placeholder="Optional note (e.g. Great focus in maths)" style="flex:1"><button class="btn p" onclick="setBehaviour()">Record</button></div>
+          <div class="muted" style="font-size:12px;margin-top:6px">Tap a colour, add a note if you like, then Record. Each record is time-stamped for the end-of-day letter.</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>🔔 Send a heads-up</h3>
+          <div class="presets" id="alertPresets"></div>
+          <div class="row"><input id="alertText" placeholder="Type a heads-up…" style="flex:1"><button class="btn p" onclick="sendAlert()">Send</button></div>
+        </div>
+        <div class="card"><h3>⏳ Send a timer</h3>
+          <div class="row"><input id="timerLabel" placeholder="What for? (e.g. Finish your writing)" style="flex:1"></div>
+          <div class="presets" id="timerBtns"></div>
+          <div class="row"><input id="timerMins" type="number" min="1" max="120" value="5" style="width:80px"> min <button class="btn p" onclick="sendTimer(+$('timerMins').value)">Start</button><button class="btn" onclick="clearTimer()">Stop timer</button></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>First / Then board <span class="r"><button class="btn s" onclick="clearFT()">Hide</button></span></h3>
+          <div class="row"><select id="ftFI"></select><input id="ftF" placeholder="First… (e.g. 3 maths questions)" style="flex:1"></div>
+          <div class="row" style="margin-top:6px"><select id="ftTI"></select><input id="ftT" placeholder="Then… (e.g. 5 min Lego)" style="flex:1"></div>
+          <button class="btn p" style="margin-top:8px" onclick="setFT()">Show on their iPad</button>
+        </div>
+        <div class="card"><h3>📌 Note for today</h3>
+          <textarea id="dayNote" rows="2" style="width:100%" placeholder="e.g. Relief teacher this afternoon — Mrs Smith"></textarea>
+          <div class="row" style="margin-top:8px"><button class="btn p" onclick="setDayNote()">Show</button><button class="btn" onclick="$('dayNote').value='';setDayNote()">Clear</button></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>💭 Feelings today</h3><div class="feed" id="moodFeed"></div></div>
+        <div class="card"><h3>👀 Activity</h3><div class="feed" id="actFeed"></div></div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div class="pane" id="p-sched">
+      <div class="card"><h3>Break countdowns <span class="muted" style="font-weight:400;font-size:13px">— shown as visual timers on their home screen</span></h3>
+        <div class="row">Morning tea <input type="time" id="bkMT" onchange="saveBreaks()"> Lunch <input type="time" id="bkL" onchange="saveBreaks()"> Home time <input type="time" id="bkH" onchange="saveBreaks()"></div>
+      </div>
+      <div class="card"><h3>Weekly schedule <span class="r"><button class="btn s" onclick="copyDay()">Copy this day to all days</button><button class="btn s" onclick="copyToOthers()">Copy whole week to another student</button></span></h3>
+        <div class="days" id="dayTabs"></div>
+        <div class="srow head"><div>Start</div><div>End</div><div></div><div>Title</div><div>Picture</div><div>Note (shown to student)</div><div></div></div>
+        <div id="schedRows"></div>
+        <button class="btn" onclick="addRow()">+ Add item</button>
+      </div>
+    </div>
+
+    <!-- BEHAVIOUR -->
+    <div class="pane" id="p-beh">
+      <div class="card"><h3>Behaviour for <input type="date" id="bDate" onchange="renderBeh()"> <span class="r"><button class="btn p" onclick="printLetter()">🖨️ Print end-of-day letter</button></span></h3>
+        <div id="behSummary"></div>
+        <div class="row" style="margin-top:14px"><b>Add a record:</b> <input type="time" id="addT"> <select id="addL"><option value="green">Green</option><option value="orange">Orange</option><option value="red">Red</option></select><input id="addN" placeholder="Note" style="flex:1"><button class="btn" onclick="addBehManual()">Add</button></div>
+        <div class="blog" id="behLog"></div>
+      </div>
+      <div class="card"><h3>Letter comment</h3>
+        <textarea id="letterComment" rows="4" style="width:100%" placeholder="Write a comment for home (a suggestion is filled in for you)"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn s" onclick="suggestComment(true)">Suggest a comment</button><span class="muted" style="font-size:12px">Notes you add when recording behaviour are listed in the letter as highlights.</span></div>
+      </div>
+    </div>
+
+    <!-- TODO -->
+    <div class="pane" id="p-todo">
+      <div class="card"><h3>To-do list <span class="r"><button class="btn s" onclick="untickAll()">Untick all</button><button class="btn s" onclick="clearDone()">Remove ticked</button></span></h3>
+        <div id="todoRows"></div>
+        <div class="li"><input id="newTodoE" placeholder="📝" style="text-align:center"><input id="newTodo" type="text" placeholder="New task… (Enter to add)" onkeydown="if(event.key==='Enter')addTodo()"><button class="btn p" onclick="addTodo()">Add</button></div>
+      </div>
+    </div>
+
+    <!-- STEPS -->
+    <div class="pane" id="p-steps">
+      <div class="card"><h3>Step-by-step guides <span class="r"><button class="btn s p" onclick="addRoutine()">+ New guide</button></span></h3>
+        <p class="muted" style="margin-top:0">One step per line. Start a line with an emoji to give that step a picture, e.g. <b>🎒 Hang up your bag</b>.</p>
+        <div id="routineRows"></div>
+      </div>
+    </div>
+
+    <!-- PASSWORDS -->
+    <div class="pane" id="p-pw">
+      <div class="card"><h3>Passwords <span class="r"><button class="btn s" onclick="addPw()">+ Add</button></span></h3>
+        <p class="muted" style="margin-top:0">Stored only in this browser on this computer. A password appears on the iPad only while you have it open, then hides itself after <b id="openMinsLbl"></b> minutes.</p>
+        <div id="pwRows"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="pane" id="p-set">
+      <div class="card"><h3>This student</h3>
+        <div class="row">Name <input id="setName" onchange="saveSettings()"></div>
+        <div style="margin-top:10px;line-height:2.2">
+          <label><input type="checkbox" id="setShowB" onchange="saveSettings()"> Show their behaviour colour on their iPad</label><br>
+          <label><input type="checkbox" id="setSounds" onchange="saveSettings()"> Gentle sounds on their iPad (messages, timers)</label><br>
+          <label><input type="checkbox" id="setGreen" onchange="saveSettings()"> Start each day on Green (for the letter)</label><br>
+          Passwords stay open for <input type="number" id="setMins" min="1" max="30" style="width:70px" onchange="saveSettings()"> minutes
+        </div>
+        <div class="row" style="margin-top:14px"><button class="btn d" onclick="deleteStudent()">Delete this student</button></div>
+      </div>
+      <div class="card"><h3>Hub</h3>
+        <div class="row">Teacher name (shown to students) <input id="setTeacher" onchange="saveHubSettings()"></div>
+        <div class="row" style="margin-top:8px">Room / letter sign-off <input id="setRoom" onchange="saveHubSettings()"></div>
+        <div class="row" style="margin-top:8px"><label><input type="checkbox" id="setHubSound" onchange="saveHubSettings()"> Play a sound on this computer when a feeling or message arrives</label></div>
+        <div class="row" style="margin-top:14px"><button class="btn" onclick="exportData()">⬇️ Back up all data</button><label class="btn">⬆️ Restore backup<input type="file" accept=".json" hidden onchange="importData(this)"></label></div>
+        <p class="muted" style="font-size:13px">Everything is saved in this browser on this computer. Make a backup now and then (and before clearing browser data).</p>
+        <div class="row"><button class="btn d" onclick="newHubId()">Make new QR codes (disconnects all iPads)</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- chat side -->
+  <div class="side"><div class="card chatbox"><h3>💬 Messages <span class="muted" id="chatWho" style="font-weight:400"></span></h3>
+    <div class="msgs" id="msgs"></div>
+    <div class="presets" id="chatPresets"></div>
+    <div class="compose"><input id="chatIn" placeholder="Message…" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn p" onclick="sendChat()">Send</button></div>
+  </div></div>
+</div>
+
+<div class="modal" id="qrModal" onclick="if(event.target===this)this.classList.remove('on')"><div class="mbox">
+  <h2 style="margin:0">Connect <span id="qrName"></span>'s iPad</h2>
+  <p class="muted">Scan with the iPad camera. Then tap Share → <b>Add to Home Screen</b> so it opens like an app and reconnects by itself.</p>
+  <div id="qrWarn"></div>
+  <div class="qr" id="qr"></div>
+  <div class="link" id="qrLink"></div>
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" onclick="navigator.clipboard.writeText($('qrLink').textContent);toast('Link copied')">Copy link</button><button class="btn p" onclick="$('qrModal').classList.remove('on')">Done</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ============ TEACHER HUB ============ */
+const $ = id => document.getElementById(id);
+let H = store.get('as_hub', null);
+if(!H){ H = {hubId:Math.random().toString(36).slice(2,10), teacherName:'Mr Clark', room:'Room 14', hubSound:true, students:[], active:null}; }
+const conns = {};      // student id -> PeerJS connection
+const unread = {};     // student id -> true
+let peer=null, tab='live', dayTab=Math.max(0,weekdayIndex()), pickedLevel='green';
+const save = ()=> store.set('as_hub', H);
+const cur = ()=> H.students.find(s=>s.id===H.active);
+
+/* ---------- peer hub ---------- */
+function startPeer(){
+  if(typeof Peer==='undefined'){ $('hubstat').textContent='⚠️ Connection library blocked — check internet'; return; }
+  try{ peer && peer.destroy(); }catch(e){}
+  peer = new Peer(ID_PREFIX+H.hubId, PEER_OPTS);
+  peer.on('open', ()=> $('hubstat').textContent='🟢 Hub ready');
+  peer.on('disconnected', ()=>{ $('hubstat').textContent='Reconnecting…'; setTimeout(()=>{ try{peer.reconnect();}catch(e){} },1500); });
+  peer.on('error', e=>{
+    if(e.type==='unavailable-id'){ $('hubstat').innerHTML='⚠️ The hub is already open in another tab or window. Close the other one, then refresh.'; return; }
+    if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){ $('hubstat').textContent='Reconnecting…'; setTimeout(startPeer,4000); }
+  });
+  peer.on('connection', conn=>{
+    conn.on('data', d=>onData(conn,d));
+    conn.on('close', ()=>{ if(conn.sid && conns[conn.sid]===conn){ delete conns[conn.sid]; logAct(conn.sid,'iPad disconnected'); renderTabs(); if(conn.sid===H.active) renderLive(); } });
+  });
+}
+function onData(conn,d){
+  if(!d||!d.type) return;
+  if(d.type==='ping'){ try{conn.send({type:'pong'});}catch(e){} return; }
+  if(d.type==='hello'){
+    const st=H.students.find(s=>s.id===d.sid);
+    if(!st){ try{conn.send({type:'unknown'});}catch(e){} return; }
+    conn.sid=st.id; if(conns[st.id] && conns[st.id]!==conn){ try{conns[st.id].close();}catch(e){} }
+    conns[st.id]=conn; logAct(st.id,'iPad connected'); sendState(st.id); renderTabs(); if(st.id===H.active) renderLive();
+    return;
+  }
+  const st=H.students.find(s=>s.id===conn.sid); if(!st) return;
+  if(d.type==='mood'){
+    st.moods.push({mood:d.mood,size:d.size,note:d.note||'',t:Date.now()}); st.moods=st.moods.slice(-500); save();
+    notify(st, `${ICONS.moods[d.mood]?.e||''} ${st.name} is feeling ${iconName('moods',d.mood).toLowerCase()} (${MOOD_SIZE[d.size]?.toLowerCase()||''})${d.note?': “'+d.note+'”':''}`);
+    if(st.id===H.active) renderLive();
+  }
+  if(d.type==='msg'){
+    st.messages.push({from:'s',text:d.text,kind:d.kind||'',t:Date.now()}); st.messages=st.messages.slice(-300); save();
+    notify(st, `💬 ${st.name}: ${d.text}`); sendState(st.id);
+    if(st.id===H.active) renderChat();
+  }
+  if(d.type==='todo'){
+    const x=st.todos.find(t=>t.id===d.id); if(x){ x.done=d.done; save(); logAct(st.id,(d.done?'Ticked: ':'Unticked: ')+x.text); if(st.todos.every(t=>t.done)) notify(st,`✅ ${st.name} finished their to-do list!`); if(st.id===H.active && tab==='todo') renderTodo(); }
+  }
+  if(d.type==='act') logAct(st.id,d.text);
+}
+function notify(st,text){
+  if(st.id!==H.active){ unread[st.id]=true; renderTabs(); }
+  toast(text); if(H.hubSound) chime();
+  flashTitle(text);
+}
+let titleT=null;
+function flashTitle(t){ clearInterval(titleT); let on=false; titleT=setInterval(()=>{ document.title = (on=!on)?'🔔 '+t:'Add Support · Teacher Hub'; },1000); setTimeout(()=>{clearInterval(titleT);document.title='Add Support · Teacher Hub';},10000); }
+function logAct(sid,text){ const st=H.students.find(s=>s.id===sid); if(!st) return; st.activity.push({t:Date.now(),text}); st.activity=st.activity.slice(-300); save(); if(sid===H.active && tab==='live') renderActs(); }
+
+function studentView(st){
+  const tk=todayKey(), log=st.behaviour[tk]||[];
+  const msgsToday = st.messages.filter(m=>todayKey(new Date(m.t))===tk).slice(-60);
+  return {
+    name:st.name, teacherName:H.teacherName, week:st.week, breaks:st.breaks,
+    behaviourNow: log.length? {level:log[log.length-1].level, note:log[log.length-1].note} : (st.settings.startGreen?{level:'green',note:''}:null),
+    todos:st.todos, routines:st.routines, firstThen:st.firstThen, messages:msgsToday,
+    passwords: st.passwords.filter(p=>p.open && p.until>Date.now()).map(p=>({label:p.label,user:p.user,pass:p.pass,open:true,until:p.until})),
+    settings:{showBehaviour:st.settings.showBehaviour, sounds:st.settings.sounds, dayNote:st.settings.dayNote}
+  };
+}
+function sendState(sid){ const c=conns[sid], st=H.students.find(s=>s.id===sid); if(c&&c.open&&st){ try{c.send({type:'state',data:studentView(st)});}catch(e){} } }
+function sendTo(sid,obj){ const c=conns[sid]; if(c&&c.open){ try{c.send(obj); return true;}catch(e){} } return false; }
+let syncT=null;
+function sync(){ save(); clearTimeout(syncT); syncT=setTimeout(()=>sendState(H.active),300); }
+
+/* ---------- students ---------- */
+function renderTabs(){
+  $('stabs').innerHTML = H.students.map(s=>`<button class="stab ${s.id===H.active?'on':''}" onclick="pick('${s.id}')"><span class="dot ${conns[s.id]?.open?'on':''}"></span>${esc(s.name)}<span class="flag ${unread[s.id]?'on':''}"></span></button>`).join('') + `<button class="stab" onclick="addStudent()">+ Add student</button>`;
+  $('roomLbl').textContent = H.room ? '· '+H.room : '';
+}
+function pick(id){ H.active=id; unread[id]=false; save(); renderAll(); }
+function addStudent(){
+  const n=prompt('Student name (first name is fine):'); if(!n||!n.trim()) return;
+  const st=newStudent(n.trim()); st.settings.startGreen=true; H.students.push(st); H.active=st.id; save(); renderAll(); showQR();
+}
+function deleteStudent(){ const st=cur(); if(!st||!confirm(`Delete ${st.name} and all their data? This can't be undone.`)) return; H.students=H.students.filter(s=>s.id!==st.id); H.active=H.students[0]?.id||null; save(); renderAll(); }
+
+/* ---------- QR ---------- */
+function studentURL(st){ const base=location.href.split(/[?#]/)[0].replace(/[^/]*$/,''); return `${base}student.html?h=${H.hubId}&s=${st.id}`; }
+function showQR(){
+  const st=cur(); if(!st){ addStudent(); return; }
+  $('qrName').textContent=st.name; const url=studentURL(st);
+  $('qrWarn').innerHTML = location.protocol==='file:' ? `<div class="warn">⚠️ This hub is open as a file on your computer, so the iPad can't reach this link. Open the hub from your GitHub Pages address instead (e.g. <b>aurabotsubjects.github.io/addsupport</b>).</div>` : '';
+  makeQR($('qr'),url,260); $('qrLink').textContent=url; $('qrModal').classList.add('on');
+}
+
+/* ---------- tabs ---------- */
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(!b) return; tab=b.dataset.t; document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab)); renderPane(); });
+function renderAll(){
+  renderTabs();
+  const st=cur();
+  $('welcome').style.display = st?'none':'block'; $('wrap').style.display = st?'':'none';
+  if(!st) return;
+  $('chatWho').textContent='with '+st.name;
+  renderPane(); renderChat();
+}
+function renderPane(){ ({live:renderLive,sched:renderSched,beh:renderBeh,todo:renderTodo,steps:renderSteps,pw:renderPw,set:renderSet})[tab](); }
+
+/* ---------- LIVE ---------- */
+const subjOptions = sel => Object.entries(ICONS.subjects).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v.e} ${v.n}</option>`).join('');
+function renderLive(){
+  const st=cur(); if(!st) return;
+  const on=conns[st.id]?.open, list=todaySchedule(st), c=currentItem(list), n=nextItem(list);
+  $('liveNow').innerHTML = `<div class="status"><div class="big">${on?'🟢':'⚪'}</div><div><b>${on?'iPad connected':'iPad not connected'}</b><div class="muted">${c?`Now: ${ICONS.subjects[c.icon]?.e||''} ${esc(c.title)} (until ${fmt12(c.end)})`:'No lesson right now'}${n?`<br>Next: ${esc(n.title)} at ${fmt12(n.start)}`:''}</div></div></div>`
+    + (on?'':`<button class="btn s" style="margin-top:10px" onclick="showQR()">Show QR code</button>`);
+  const log=st.behaviour[todayKey()]||[], nowL=log.length?log[log.length-1].level:null;
+  $('bbtns').innerHTML = Object.entries(BEHAVIOUR).map(([k,b])=>`<button class="bb ${pickedLevel===k?'on':''}" style="background:${b.c}" onclick="pickedLevel='${k}';renderLive()">${b.label}<small>${b.words}${nowL===k?' · current':''}</small></button>`).join('');
+  $('alertPresets').innerHTML = ['A change is coming in 5 minutes','Time to start packing up soon','We are going outside next','Our timetable is different today','Please check your schedule','Great job — keep going! 👍'].map(t=>`<button class="pre" onclick="$('alertText').value=this.textContent">${esc(t)}</button>`).join('');
+  $('timerBtns').innerHTML = [1,2,3,5,10,15,20].map(m=>`<button class="pre" onclick="sendTimer(${m})">${m} min</button>`).join('');
+  if(!$('ftFI').options.length){ $('ftFI').innerHTML=subjOptions('maths'); $('ftTI').innerHTML=subjOptions('break'); }
+  if(document.activeElement!==$('dayNote')) $('dayNote').value=st.settings.dayNote||'';
+  const tk=todayKey(), moods=st.moods.filter(m=>todayKey(new Date(m.t))===tk).reverse();
+  const hard=['worried','sad','frustrated','angry','overwhelmed','noisy'];
+  $('moodFeed').innerHTML = moods.length? moods.map(m=>`<div class="fi ${hard.includes(m.mood)?'hard':''}"><span class="e">${ICONS.moods[m.mood]?.e||'❔'}</span><div><b>${iconName('moods',m.mood)}</b> · ${MOOD_SIZE[m.size]||''}${m.note?`<div class="muted">“${esc(m.note)}”</div>`:''}</div><span class="tm">${tm(m.t)}</span></div>`).join('') : '<div class="muted">No feelings sent yet today.</div>';
+  renderActs();
+}
+function renderActs(){
+  const st=cur(); if(!st||!$('actFeed')) return; const tk=todayKey();
+  const a=st.activity.filter(x=>todayKey(new Date(x.t))===tk).reverse().slice(0,80);
+  $('actFeed').innerHTML = a.length? a.map(x=>`<div class="act"><span>${tm(x.t)}</span>${esc(x.text)}</div>`).join('') : '<div class="muted">Nothing yet today.</div>';
+}
+function setBehaviour(){
+  const st=cur(), tk=todayKey(); st.behaviour[tk]=st.behaviour[tk]||[];
+  st.behaviour[tk].push({t:Date.now(),level:pickedLevel,note:$('bNote').value.trim()});
+  $('bNote').value=''; sync(); renderLive(); toast(`Recorded ${BEHAVIOUR[pickedLevel].label} for ${st.name}`);
+}
+function sendAlert(){ const t=$('alertText').value.trim(); if(!t) return; const ok=sendTo(H.active,{type:'alert',text:t}); logAct(H.active,'Heads-up sent: '+t); $('alertText').value=''; toast(ok?'Heads-up sent':'Saved — but their iPad is not connected'); }
+function sendTimer(m){ if(!m) return; const label=$('timerLabel').value.trim()||'Timer'; const ok=sendTo(H.active,{type:'timer',mins:m,label}); logAct(H.active,`Timer sent: ${label} (${m} min)`); toast(ok?`${m} minute timer sent`:'Their iPad is not connected'); }
+function clearTimer(){ sendTo(H.active,{type:'clearTimer'}); toast('Timer stopped'); }
+function setFT(){ const st=cur(); st.firstThen={first:$('ftF').value.trim()||iconName('subjects',$('ftFI').value), firstIcon:$('ftFI').value, then:$('ftT').value.trim()||iconName('subjects',$('ftTI').value), thenIcon:$('ftTI').value}; sync(); toast('First / Then board shown'); }
+function clearFT(){ cur().firstThen=null; sync(); toast('First / Then hidden'); }
+function setDayNote(){ cur().settings.dayNote=$('dayNote').value.trim(); sync(); toast('Note updated'); }
+
+/* ---------- CHAT ---------- */
+function renderChat(){
+  const st=cur(); if(!st) return; const tk=todayKey();
+  const ms=st.messages.filter(m=>todayKey(new Date(m.t))===tk);
+  $('msgs').innerHTML = ms.length? ms.map(m=>`<div class="bub ${m.from} ${m.kind?'k':''}">${esc(m.text)}<small>${tm(m.t)}</small></div>`).join('') : '<div class="muted">No messages today.</div>';
+  $('msgs').scrollTop=$('msgs').scrollHeight;
+  $('chatPresets').innerHTML = ['Yes 👍','Not yet — in 5 minutes','I\'m coming to help','Great work!','Take a break at the calm corner','Please check your to-do list'].map(t=>`<button class="pre" onclick="sendChat(this.textContent)">${esc(t)}</button>`).join('');
+}
+function sendChat(text){
+  const st=cur(); text=text||$('chatIn').value.trim(); if(!text||!st) return;
+  st.messages.push({from:'t',text,t:Date.now()}); $('chatIn').value=''; sync(); sendState(st.id); renderChat();
+  if(!conns[st.id]?.open) toast('Saved — it will show when their iPad connects');
+}
+
+/* ---------- SCHEDULE ---------- */
+function renderSched(){
+  const st=cur(); $('bkMT').value=st.breaks.morningtea||''; $('bkL').value=st.breaks.lunch||''; $('bkH').value=st.breaks.home||'';
+  $('dayTabs').innerHTML = DAYS.map((d,i)=>`<button class="tab ${i===dayTab?'on':''}" onclick="dayTab=${i};renderSched()">${d}</button>`).join('');
+  const rows=st.week[dayTab];
+  $('schedRows').innerHTML = rows.map((x,i)=>`<div class="srow">
+    <input type="time" value="${x.start}" onchange="editRow(${i},'start',this.value)">
+    <input type="time" value="${x.end}" onchange="editRow(${i},'end',this.value)">
+    <div class="pv">${ICONS.subjects[x.icon]?.e||'⭐'}</div>
+    <input value="${esc(x.title)}" onchange="editRow(${i},'title',this.value)">
+    <select onchange="editRow(${i},'icon',this.value,true)">${subjOptions(x.icon)}</select>
+    <input value="${esc(x.note)}" placeholder="optional" onchange="editRow(${i},'note',this.value)">
+    <div class="ctl"><button title="Up" onclick="moveRow(${i},-1)">↑</button><button title="Down" onclick="moveRow(${i},1)">↓</button><button title="Delete" onclick="delRow(${i})">✕</button></div></div>`).join('');
+}
+function sortDay(d){ cur().week[d].sort((a,b)=>toMin(a.start)-toMin(b.start)); }
+function editRow(i,k,v,rerender){
+  const x=cur().week[dayTab][i];
+  if(k==='icon' && (!x.title || x.title===iconName('subjects',x.icon))) x.title=iconName('subjects',v);
+  x[k]=v; if(k==='start'||k==='end'){ sortDay(dayTab); rerender=true; }
+  sync(); if(rerender) renderSched();
+}
+function moveRow(i,dir){ const r=cur().week[dayTab], j=i+dir; if(j<0||j>=r.length) return; [r[i],r[j]]=[r[j],r[i]]; const ta=r[i].start,tb=r[i].end; r[i].start=r[j].start;r[i].end=r[j].end;r[j].start=ta;r[j].end=tb; sync(); renderSched(); }
+function delRow(i){ cur().week[dayTab].splice(i,1); sync(); renderSched(); }
+function addRow(){ const r=cur().week[dayTab], last=r[r.length-1]; const s=last?last.end:'09:00'; const e=pad(Math.min(23,Math.floor(toMin(s)/60)+1))+':'+s.split(':')[1]; r.push({id:uid(),start:s,end:e,title:'',icon:'other',note:''}); sync(); renderSched(); }
+function copyDay(){ if(!confirm(`Copy ${DAYS[dayTab]} to every day of the week?`)) return; const st=cur(); st.week=st.week.map((_,i)=>st.week[dayTab].map(x=>({...x,id:uid()}))); sync(); toast('Copied to all days'); }
+function copyToOthers(){
+  const st=cur(), others=H.students.filter(s=>s.id!==st.id); if(!others.length){ toast('Add another student first'); return; }
+  const n=prompt('Copy this whole week to which student? Type their name:\n'+others.map(o=>o.name).join(', ')); const t=others.find(o=>o.name.toLowerCase()===(n||'').trim().toLowerCase()); if(!t) return;
+  t.week=st.week.map(d=>d.map(x=>({...x,id:uid()}))); t.breaks={...st.breaks}; save(); sendState(t.id); toast('Copied to '+t.name);
+}
+function saveBreaks(){ const st=cur(); st.breaks={morningtea:$('bkMT').value,lunch:$('bkL').value,home:$('bkH').value}; sync(); }
+
+/* ---------- BEHAVIOUR ---------- */
+function dayBounds(st,dateStr){
+  const d=new Date(dateStr+'T12:00'); const list=todaySchedule(st,d);
+  const s=list.length?toMin(list[0].start):toMin('09:00'); const e=toMin(st.breaks.home||'15:00');
+  return {s,e:Math.max(e,s+60)};
+}
+function segments(st,dateStr){
+  const {s,e}=dayBounds(st,dateStr);
+  let log=(st.behaviour[dateStr]||[]).map(x=>({...x,m:new Date(x.t).getHours()*60+new Date(x.t).getMinutes()})).sort((a,b)=>a.t-b.t);
+  const isToday = dateStr===todayKey(); const endM = isToday? Math.min(e,Math.max(s,nowMin())) : e;
+  const segs=[]; let level = st.settings.startGreen ? 'green' : (log[0]?.level||null), from=s;
+  log.forEach(x=>{ const m=Math.max(s,Math.min(endM,x.m)); if(level && m>from) segs.push({from,to:m,level}); level=x.level; from=Math.max(from,m); });
+  if(level && endM>from) segs.push({from,to:endM,level});
+  return {segs,s,e,endM};
+}
+function sessionStats(st,dateStr){
+  const {segs,s,e}=segments(st,dateStr), mt=toMin(st.breaks.morningtea||'10:30'), lu=toMin(st.breaks.lunch||'12:30');
+  const parts=[['Morning',s,mt],['Middle',mt,lu],['Afternoon',lu,e]];
+  return parts.map(([name,a,b])=>{
+    const t={green:0,orange:0,red:0};
+    segs.forEach(g=>{ const o=Math.max(0,Math.min(b,g.to)-Math.max(a,g.from)); t[g.level]+=o; });
+    const total=t.green+t.orange+t.red; let main=null;
+    if(total>0){ main = t.red/total>=0.2?'red' : (t.orange+t.red)/total>=0.3?'orange':'green'; }
+    return {name,a,b,t,total,main};
+  });
+}
+function overall(st,dateStr){
+  const ss=sessionStats(st,dateStr), t={green:0,orange:0,red:0}; ss.forEach(x=>{t.green+=x.t.green;t.orange+=x.t.orange;t.red+=x.t.red;});
+  const tot=t.green+t.orange+t.red; if(!tot) return null;
+  if(t.red/tot>=0.15) return {level:'red',title:'A tricky day',face:'🌧️'};
+  if((t.orange+t.red)/tot>=0.25) return {level:'orange',title:'A good day, with some reminders',face:'⛅'};
+  return {level:'green',title:'A great day!',face:'☀️'};
+}
+function timelineHTML(st,dateStr){
+  const {segs,s,e}=segments(st,dateStr), span=e-s;
+  const bars=segs.map(g=>`<i style="width:${(g.to-g.from)/span*100}%;background:${BEHAVIOUR[g.level].c}"></i>`).join('');
+  const lab=[s, toMin(st.breaks.morningtea||'10:30'), toMin(st.breaks.lunch||'12:30'), e].map(m=>`<span>${fmt12(pad(Math.floor(m/60))+':'+pad(m%60))}</span>`).join('');
+  return `<div class="tl">${bars}</div><div class="tlx">${lab}</div>`;
+}
+function renderBeh(){
+  const st=cur(); if(!$('bDate').value) $('bDate').value=todayKey();
+  const ds=$('bDate').value, log=(st.behaviour[ds]||[]).slice().sort((a,b)=>a.t-b.t), ov=overall(st,ds);
+  $('behSummary').innerHTML = (ov?`<b>${ov.face} ${ov.title}</b>`:'<span class="muted">No records for this day yet.</span>') + timelineHTML(st,ds)
+    + `<div class="sess">${sessionStats(st,ds).map(x=>`<div class="ses" style="background:${x.main?BEHAVIOUR[x.main].soft:'var(--bg)'}"><b>${x.name}</b>${x.main?BEHAVIOUR[x.main].label+' · '+BEHAVIOUR[x.main].words:'—'}</div>`).join('')}</div>`;
+  $('behLog').innerHTML = log.map(x=>`<div class="bl"><span class="sw" style="background:${BEHAVIOUR[x.level].c}"></span><b>${tm(x.t)}</b> ${BEHAVIOUR[x.level].label}${x.auto?' <span class="muted">(checkpoint)</span>':''} ${x.note?'— '+esc(x.note):''}<button class="btn s" style="margin-left:auto" onclick="delBeh('${ds}',${x.t})">✕</button></div>`).join('');
+  if(!$('addT').value) $('addT').value=pad(new Date().getHours())+':'+pad(new Date().getMinutes());
+  suggestComment(false);
+}
+function delBeh(ds,t){ const st=cur(); st.behaviour[ds]=(st.behaviour[ds]||[]).filter(x=>x.t!==t); sync(); renderBeh(); }
+function addBehManual(){
+  const st=cur(), ds=$('bDate').value||todayKey(); const d=new Date(ds+'T'+($('addT').value||'09:00'));
+  st.behaviour[ds]=st.behaviour[ds]||[]; st.behaviour[ds].push({t:d.getTime(),level:$('addL').value,note:$('addN').value.trim()}); $('addN').value=''; sync(); renderBeh();
+}
+let commentFor='';
+function suggestComment(force){
+  const st=cur(), ds=$('bDate').value, key=st.id+ds;
+  if(!force && commentFor===key && $('letterComment').value) return; commentFor=key;
+  const ov=overall(st,ds); const n=st.name;
+  const txt = !ov ? '' : ov.level==='green' ? `${n} had a great day today. ${n} made good choices, followed the routines and worked hard. Well done!`
+    : ov.level==='orange' ? `${n} had a good day today. There were a few times ${n} needed reminders, but ${n} was able to get back on track. We will keep practising together.`
+    : `Today was a tricky day for ${n}. We talked about what happened and how to make good choices next time. Tomorrow is a fresh start.`;
+  $('letterComment').value=txt;
+}
+function printLetter(){
+  const st=cur(), ds=$('bDate').value||todayKey(), ov=overall(st,ds);
+  const d=new Date(ds+'T12:00'), dateTxt=d.toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const notes=(st.behaviour[ds]||[]).filter(x=>x.note).sort((a,b)=>a.t-b.t);
+  const b= ov?BEHAVIOUR[ov.level]:null;
+  $('printArea').innerHTML = `<div class="letter">
+    <div class="lh"><div><div style="font-size:13px;color:#6B7785">${esc(H.room||'')}</div><h1>${esc(st.name)}'s day</h1></div><div style="font-size:14px;color:#6B7785">${dateTxt}</div></div>
+    ${ov?`<div class="ov" style="background:${b.soft}"><div class="c" style="background:${b.c}">${ov.face}</div><div><h2>${ov.title}</h2><div style="color:#6B7785">Overall: ${b.label} — ${b.words}</div></div></div>`:''}
+    <h3 style="margin:18px 0 0">How the day went</h3>${timelineHTML(st,ds)}
+    <div class="key">${Object.values(BEHAVIOUR).map(x=>`<span><i style="background:${x.c}"></i>${x.label} = ${x.words}</span>`).join('')}</div>
+    <div class="sess">${sessionStats(st,ds).map(x=>`<div class="ses" style="background:${x.main?BEHAVIOUR[x.main].soft:'#F3EFE7'}"><b>${x.name}</b><span style="font-size:13px">${fmt12(pad(Math.floor(x.a/60))+':'+pad(x.a%60))}–${fmt12(pad(Math.floor(x.b/60))+':'+pad(x.b%60))}</span><div style="font-weight:700;color:${x.main?BEHAVIOUR[x.main].c:'#6B7785'};margin-top:4px">${x.main?BEHAVIOUR[x.main].label:'—'}</div></div>`).join('')}</div>
+    ${notes.length?`<h3 style="margin:18px 0 0">Notes from the day</h3><ul>${notes.map(x=>`<li><b>${tm(x.t)}</b> — ${esc(x.note)}</li>`).join('')}</ul>`:''}
+    <h3 style="margin:18px 0 0">Teacher comment</h3><div class="cm">${esc($('letterComment').value)}</div>
+    <div class="sig"><span>${esc(H.teacherName)}${H.room?', '+esc(H.room):''}</span><span>Parent signature: ________________________</span></div></div>`;
+  setTimeout(()=>window.print(),100);
+}
+// automatic checkpoints at morning tea, lunch and home time
+setInterval(()=>{
+  const d=new Date(); if(weekdayIndex(d)<0) return; const hm=pad(d.getHours())+':'+pad(d.getMinutes()), tk=todayKey();
+  H.students.forEach(st=>{
+    const pts=[st.breaks.morningtea,st.breaks.lunch,st.breaks.home]; if(!pts.includes(hm)) return;
+    const log=st.behaviour[tk]=st.behaviour[tk]||[]; if(log.some(x=>x.auto===hm)) return;
+    const lvl=log.length?log[log.length-1].level:(st.settings.startGreen?'green':null); if(!lvl) return;
+    log.push({t:Date.now(),level:lvl,note:'',auto:hm}); save();
+  });
+},20000);
+
+/* ---------- TODO ---------- */
+function renderTodo(){
+  const st=cur();
+  $('todoRows').innerHTML = st.todos.map((x,i)=>`<div class="li ${x.done?'done':''}"><input value="${esc(x.icon||'')}" style="text-align:center" onchange="cur().todos[${i}].icon=this.value;sync()"><input type="text" value="${esc(x.text)}" onchange="cur().todos[${i}].text=this.value;sync()"><div class="ctl"><button title="Tick" onclick="cur().todos[${i}].done=!cur().todos[${i}].done;sync();renderTodo()">${x.done?'✅':'⬜'}</button><button onclick="mvTodo(${i},-1)">↑</button><button onclick="mvTodo(${i},1)">↓</button><button onclick="cur().todos.splice(${i},1);sync();renderTodo()">✕</button></div></div>`).join('') || '<p class="muted">No tasks yet.</p>';
+}
+function mvTodo(i,d){ const t=cur().todos,j=i+d; if(j<0||j>=t.length) return; [t[i],t[j]]=[t[j],t[i]]; sync(); renderTodo(); }
+function addTodo(){ const t=$('newTodo').value.trim(); if(!t) return; cur().todos.push({id:uid(),text:t,icon:$('newTodoE').value.trim()||'📝',done:false}); $('newTodo').value=''; $('newTodoE').value=''; sync(); renderTodo(); $('newTodo').focus(); }
+function untickAll(){ cur().todos.forEach(t=>t.done=false); sync(); renderTodo(); }
+function clearDone(){ const st=cur(); st.todos=st.todos.filter(t=>!t.done); sync(); renderTodo(); }
+
+/* ---------- STEPS ---------- */
+const stepsToText = r => r.steps.map(s=>(s.icon?s.icon+' ':'')+s.text).join('\n');
+function textToSteps(t){ return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{ const m=l.match(/^(\S+)\s+(.*)$/); if(m && !/[A-Za-z0-9]/.test(m[1])) return {icon:m[1],text:m[2]}; return {icon:'',text:l}; }); }
+function renderSteps(){
+  const st=cur();
+  $('routineRows').innerHTML = st.routines.map((r,i)=>`<div class="rcard"><div class="row"><input value="${esc(r.icon)}" style="width:60px;text-align:center;font-size:20px" onchange="cur().routines[${i}].icon=this.value;sync()"><input value="${esc(r.title)}" style="flex:1;font-weight:600" onchange="cur().routines[${i}].title=this.value;sync()"><button class="btn s d" onclick="if(confirm('Delete this guide?')){cur().routines.splice(${i},1);sync();renderSteps()}">Delete</button></div>
+    <textarea onchange="cur().routines[${i}].steps=textToSteps(this.value);sync()">${esc(stepsToText(r))}</textarea></div>`).join('');
+}
+function addRoutine(){ cur().routines.unshift({id:uid(),title:'New guide',icon:'⭐',steps:[{icon:'1️⃣',text:'First step'},{icon:'2️⃣',text:'Second step'}]}); sync(); renderSteps(); }
+
+/* ---------- PASSWORDS ---------- */
+function renderPw(){
+  const st=cur(); $('openMinsLbl').textContent=st.settings.openMinutes;
+  $('pwRows').innerHTML = st.passwords.map((p,i)=>{ const open=p.open&&p.until>Date.now(); return `<div class="pw">
+    <input value="${esc(p.label)}" placeholder="What is it for?" onchange="cur().passwords[${i}].label=this.value;save()">
+    <input value="${esc(p.user)}" placeholder="Username (optional)" onchange="cur().passwords[${i}].user=this.value;save()">
+    <input type="password" value="${esc(p.pass)}" placeholder="Password" onfocus="this.type='text'" onblur="this.type='password'" onchange="cur().passwords[${i}].pass=this.value;save()">
+    <div class="row">${open?`<span class="pill open">Open · <span data-until="${p.until}"></span></span><button class="btn s" onclick="closePw(${i})">Close</button>`:`<button class="btn s p" onclick="openPw(${i})">Open on iPad</button>`}<button class="btn s d" onclick="cur().passwords.splice(${i},1);sync();renderPw()">✕</button></div></div>`; }).join('') || '<p class="muted">No passwords saved.</p>';
+}
+function addPw(){ cur().passwords.push({id:uid(),label:'',user:'',pass:'',open:false,until:0}); save(); renderPw(); }
+function openPw(i){ const st=cur(), p=st.passwords[i]; if(!p.pass){ toast('Type the password first'); return; } p.open=true; p.until=Date.now()+st.settings.openMinutes*60000; sync(); sendState(st.id); logAct(st.id,'Password opened: '+(p.label||'password')); renderPw(); }
+function closePw(i){ const st=cur(); st.passwords[i].open=false; sync(); sendState(st.id); renderPw(); }
+setInterval(()=>{ // auto-close
+  H.students.forEach(st=>{ let ch=false; st.passwords.forEach(p=>{ if(p.open && p.until<=Date.now()){ p.open=false; ch=true; } }); if(ch){ save(); sendState(st.id); if(st.id===H.active && tab==='pw') renderPw(); } });
+  document.querySelectorAll('[data-until]').forEach(e=>e.textContent=clockText((+e.dataset.until-Date.now())/1000));
+},1000);
+
+/* ---------- SETTINGS ---------- */
+function renderSet(){
+  const st=cur(), s=st.settings;
+  $('setName').value=st.name; $('setShowB').checked=!!s.showBehaviour; $('setSounds').checked=!!s.sounds; $('setGreen').checked=!!s.startGreen; $('setMins').value=s.openMinutes;
+  $('setTeacher').value=H.teacherName; $('setRoom').value=H.room||''; $('setHubSound').checked=!!H.hubSound;
+}
+function saveSettings(){ const st=cur(); st.name=$('setName').value.trim()||st.name; Object.assign(st.settings,{showBehaviour:$('setShowB').checked,sounds:$('setSounds').checked,startGreen:$('setGreen').checked,openMinutes:Math.max(1,+$('setMins').value||3)}); sync(); renderTabs(); }
+function saveHubSettings(){ H.teacherName=$('setTeacher').value.trim()||'Teacher'; H.room=$('setRoom').value.trim(); H.hubSound=$('setHubSound').checked; save(); renderTabs(); H.students.forEach(s=>sendState(s.id)); }
+function exportData(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(H,null,1)],{type:'application/json'})); a.download=`addsupport-backup-${todayKey()}.json`; a.click(); }
+function importData(inp){ const f=inp.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d.students) throw 0; if(!confirm('Replace everything in this hub with the backup?')) return; H=d; save(); location.reload(); }catch(e){ alert('That file is not an Add Support backup.'); } }); }
+function newHubId(){ if(!confirm('Make new QR codes? Every iPad will need to scan again.')) return; H.hubId=Math.random().toString(36).slice(2,10); save(); location.reload(); }
+
+/* ---------- misc ---------- */
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),4000); }
+setInterval(()=>{ if(tab==='live' && cur()) { const a=document.activeElement; if(!a||!['INPUT','TEXTAREA','SELECT'].includes(a.tagName)) renderLive(); } },30000);
+// students' screens get a fresh copy every few minutes (keeps "now" in step after edits)
+setInterval(()=>H.students.forEach(s=>sendState(s.id)),180000);
+
+if(!H.active && H.students[0]) H.active=H.students[0].id;
+save(); renderAll(); startPeer();
+</script>
+</body>
+</html>
