@@ -12,6 +12,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="shared.js"></script>
 <script src="brain.js"></script>
+<script src="prizes.js"></script>
 <style>
 :root{
   --bg:#F3EFE7; --card:#FFFFFF; --ink:#23313F; --muted:#6B7785; --line:#E4DED2;
@@ -49,6 +50,14 @@ header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var
 .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
 .card h3{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px}
 .card h3 .r{margin-left:auto;display:flex;gap:6px}
+.pzcard{background:linear-gradient(135deg,#FFFBF0,#F6F0FF)}
+.pzstat{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pzstat .big{font-size:34px}
+.pzmini{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.pzmini svg{width:46px;height:46px;background:#fff;border-radius:10px}
+.pz-glitter{position:relative;overflow:hidden;background:linear-gradient(110deg,#F7C948,#F59FB8,#9F86E8,#6FC3D9,#F7C948);background-size:300% 100%;animation:pzGl 3s linear infinite;color:#23313F;border:0;font-weight:700;box-shadow:0 0 0 3px #fff,0 0 18px rgba(247,201,72,.7)}
+.pz-glitter::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 1.5px,transparent 2px) 0 0/22px 22px,radial-gradient(circle,#fff 1px,transparent 1.5px) 11px 11px/22px 22px;opacity:.7;animation:pzSp 1.2s steps(2) infinite}
+@keyframes pzGl{to{background-position:300% 0}}@keyframes pzSp{50%{opacity:.15}}
 .muted{color:var(--muted)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -253,6 +262,7 @@ a.wl:hover{background:#DAD5F0}
           <div class="row" style="margin-top:8px"><button class="btn p" onclick="setDayNote()">Show</button><button class="btn" onclick="$('dayNote').value='';setDayNote()">Clear</button></div>
         </div>
       </div>
+      <div class="card pzcard"><h3>🎁 Prize capsule <span class="muted" style="font-weight:400;font-size:13px">— stay on green all day to open a capsule at the end of the day</span></h3><div id="prizeBox"></div></div>
       <div class="grid2">
         <div class="card"><h3>💭 Feelings today</h3><div class="feed" id="moodFeed"></div></div>
         <div class="card"><h3>👀 Activity</h3><div class="feed" id="actFeed"></div></div>
@@ -319,7 +329,8 @@ a.wl:hover{background:#DAD5F0}
           <label><input type="checkbox" id="setShowB" onchange="saveSettings()"> Show their behaviour colour on their iPad</label><br>
           <label><input type="checkbox" id="setSounds" onchange="saveSettings()"> Gentle sounds on their iPad (messages, timers)</label><br>
           <label><input type="checkbox" id="setGreen" onchange="saveSettings()"> Start each day on Green (for the letter)</label><br>
-          Passwords stay open for <input type="number" id="setMins" min="1" max="30" style="width:70px" onchange="saveSettings()"> minutes
+          Passwords stay open for <input type="number" id="setMins" min="1" max="30" style="width:70px" onchange="saveSettings()"> minutes<br>
+          <label><input type="checkbox" id="setRewards" onchange="saveSettings()"> 🎁 Prize capsule when they stay on Green all day</label> — unlocks <input type="number" id="setRewMins" min="0" max="120" style="width:70px" onchange="saveSettings()"> minutes before home time
         </div>
         <div class="row" style="margin-top:14px"><button class="btn d" onclick="deleteStudent()">Delete this student</button></div>
       </div>
@@ -359,6 +370,13 @@ a.wl:hover{background:#DAD5F0}
 const $ = id => document.getElementById(id);
 let H = store.get('as_hub', null);
 if(!H){ H = {hubId:Math.random().toString(36).slice(2,10), teacherName:'Mr Clark', room:'Room 14', hubSound:true, students:[], active:null}; }
+function prizeMigrate(st){
+  st.prizes=st.prizes||[]; st.prizeOrder=st.prizeOrder||[]; st.prizeNotes=st.prizeNotes||{};
+  if(st.settings.rewards===undefined) st.settings.rewards=true;
+  if(!st.settings.rewardMins) st.settings.rewardMins=20;
+  st.prizeBonus=st.prizeBonus||0;
+}
+H.students.forEach(prizeMigrate);
 const conns = {};      // student id -> PeerJS connection
 const unread = {};     // student id -> true
 let peer=null, tab='live', dayTab=Math.max(0,weekdayIndex()), pickedLevel='green';
@@ -406,7 +424,62 @@ function onData(conn,d){
     const x=st.todos.find(t=>t.id===d.id); if(x){ x.done=d.done; save(); logAct(st.id,(d.done?'Ticked: ':'Unticked: ')+x.text); if(st.todos.every(t=>t.done)) notify(st,`✅ ${st.name} finished their to-do list!`); if(st.id===H.active && tab==='todo') renderTodo(); }
   }
   if(d.type==='act') logAct(st.id,d.text);
+  if(d.type==='prize') takePrize(st,d);
+  if(d.type==='prizeOrder' && Array.isArray(d.order)){ st.prizeOrder=d.order.filter(x=>typeof x==='string').slice(0,400); save(); }
+  if(d.type==='prizeNote' && d.id){ const t=String(d.note||'').slice(0,500); if(t) st.prizeNotes[d.id]=t; else delete st.prizeNotes[d.id]; save(); if(st.id===H.active && tab==='live') renderPrize(); }
 }
+/* ---------- PRIZE CAPSULES ---------- */
+function greenAllDay(st,tk){ const g=segments(st,tk||todayKey()).segs; return g.length>0 && g.every(x=>x.level==='green'); }
+function rewardInfo(st){
+  prizeMigrate(st);
+  const tk=todayKey(), home=toMin(st.breaks.home||'15:00'), unlock=home-(+st.settings.rewardMins||20);
+  const school=weekdayIndex()>=0, green=school&&greenAllDay(st,tk), claimed=st.prizeClaimed===tk;
+  const earned = st.settings.rewards && school && green && nowMin()>=unlock && !claimed;
+  const granted = st.prizeGrant===tk && !claimed;
+  return {on:!!st.settings.rewards, ready: !!(earned||granted||st.prizeBonus>0), unlockAt:pad(Math.floor(unlock/60))+':'+pad(unlock%60), green, claimed, bonus:st.prizeBonus};
+}
+function takePrize(st,d){
+  if(!d.u || !PZ.BY[d.id]) return;
+  if(st.prizes.some(p=>p.u===d.u)){ sendState(st.id); return; }   // already have it (resent after reconnect)
+  const r=rewardInfo(st), tk=todayKey();
+  if(st.prizeBonus>0 && !( (st.settings.rewards&&r.green&&nowMin()>=toMin(r.unlockAt)) || st.prizeGrant===tk) ) st.prizeBonus--;
+  else if(st.prizeClaimed!==tk) st.prizeClaimed=tk;
+  else if(st.prizeBonus>0) st.prizeBonus--;
+  st.prizes.push({u:d.u,id:d.id,t:d.t||Date.now()});
+  save(); const p=PZ.BY[d.id];
+  logAct(st.id,`🎁 Opened a prize capsule: ${p.n} (${p.rar.n})`);
+  notify(st,`🎁 ${st.name} got ${p.n} from the prize machine!`);
+  sendState(st.id); if(st.id===H.active && tab==='live') renderPrize();
+}
+function renderPrize(){
+  const st=cur(); if(!st||!$('prizeBox')) return; const r=rewardInfo(st), n=st.prizes.length, uniq=new Set(st.prizes.map(p=>p.id)).size;
+  const status = !r.on ? '⏸️ Rewards are turned off for '+esc(st.name)+' (Settings).'
+    : r.claimed ? '✅ Capsule already opened today.'
+    : r.ready ? '✨ <b>Ready now</b> — the glittery Prize button is showing on '+esc(st.name)+'\'s iPad.'
+    : weekdayIndex()<0 ? 'No school today.'
+    : r.green ? `🟢 On green so far. The prize button unlocks at <b>${fmt12(r.unlockAt)}</b> if they stay green.`
+    : '🟠 Not on green all day today, so no capsule today (you can still give a bonus one).';
+  const last=st.prizes.slice(-8).reverse();
+  $('prizeBox').innerHTML = `<div class="pzstat"><div class="big">🎁</div><div style="flex:1;min-width:220px">${status}${r.bonus>0?`<br><b>${r.bonus}</b> bonus capsule${r.bonus>1?'s':''} waiting.`:''}<div class="muted" style="margin-top:4px">${esc(st.name)} has found <b>${uniq}</b> of 200 (${n} capsule${n===1?'':'s'} opened).</div></div></div>
+   ${last.length?`<div class="pzmini">${last.map(p=>PZ.svg(PZ.BY[p.id],{size:46,still:true,plain:true})).join('')}</div>`:''}
+   <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:6px">
+     <button class="btn" onclick="giveBonus()">➕ Give a bonus capsule</button>
+     <button class="btn" onclick="openRealBook()">📖 Open ${esc(st.name)}'s book</button>
+     <button class="btn pz-glitter" onclick="testGacha()">🧪 Test prize machine</button>
+     <button class="btn" onclick="testBook()">🧪 Test collector book</button>
+     <button class="btn" onclick="allPrizes()">👀 See all 200 prizes</button>
+   </div>`;
+}
+function giveBonus(){ const st=cur(); st.prizeBonus=(st.prizeBonus||0)+1; save(); sendState(st.id); logAct(st.id,'🎁 Teacher gave a bonus capsule'); renderPrize(); toast(`Bonus capsule sent to ${st.name}'s iPad`); }
+function openRealBook(){ const st=cur(); PZ.openBook({title:st.name+"'s Collection",prizes:st.prizes,order:st.prizeOrder,notes:st.prizeNotes,
+  onOrder:o=>{st.prizeOrder=o;save();sendState(st.id);}, onNote:(id,t)=>{ if(t) st.prizeNotes[id]=t; else delete st.prizeNotes[id]; save(); sendState(st.id); }}); }
+const pzTest=()=>store.get('as_pz_test',{prizes:[],order:[],notes:{}});
+function testGacha(){ const T=pzTest(); PZ.openGacha({test:true,sounds:true,owned:T.prizes.map(p=>p.id),
+  onWin:id=>{ T.prizes.push({u:uid(),id,t:Date.now()}); store.set('as_pz_test',T); }, onDone:id=>testBook(id)}); }
+function testBook(focus){ const T=pzTest(); PZ.openBook({test:true,title:'Test Collection',prizes:T.prizes,order:T.order,notes:T.notes,focus,
+  onOrder:o=>{T.order=o;store.set('as_pz_test',T);}, onNote:(id,t)=>{ if(t)T.notes[id]=t; else delete T.notes[id]; store.set('as_pz_test',T);},
+  extra:{label:'🗑️ Clear test collection',fn:()=>{ if(confirm('Clear the test collection?')){ store.set('as_pz_test',{prizes:[],order:[],notes:{}}); return true; } }} }); }
+function allPrizes(){ PZ.openBook({title:'All 200 prizes',prizes:PZ.LIST.map(p=>({u:p.id,id:p.id,t:0})),readonly:true,sort:'cat'}); }
 function notify(st,text){
   if(st.id!==H.active){ unread[st.id]=true; renderTabs(); }
   toast(text); if(H.hubSound) chime();
@@ -424,7 +497,9 @@ function studentView(st){
     behaviourNow: log.length? {level:log[log.length-1].level, note:log[log.length-1].note} : (st.settings.startGreen?{level:'green',note:''}:null),
     todos:st.todos, routines:st.routines, firstThen:st.firstThen, messages:msgsToday,
     passwords: st.passwords.filter(p=>p.open && p.until>Date.now()).map(p=>({label:p.label,user:p.user,pass:p.pass,open:true,until:p.until})),
-    settings:{showBehaviour:st.settings.showBehaviour, sounds:st.settings.sounds, dayNote:st.settings.dayNote}
+    settings:{showBehaviour:st.settings.showBehaviour, sounds:st.settings.sounds, dayNote:st.settings.dayNote, rewards:st.settings.rewards},
+    prizes:st.prizes, prizeOrder:st.prizeOrder, prizeNotes:st.prizeNotes,
+    reward:rewardInfo(st)
   };
 }
 function sendState(sid){ const c=conns[sid], st=H.students.find(s=>s.id===sid); if(c&&c.open&&st){ try{c.send({type:'state',data:studentView(st)});}catch(e){} } }
@@ -440,7 +515,7 @@ function renderTabs(){
 function pick(id){ H.active=id; unread[id]=false; save(); renderAll(); }
 function addStudent(){
   const n=prompt('Student name (first name is fine):'); if(!n||!n.trim()) return;
-  const st=newStudent(n.trim()); st.settings.startGreen=true; H.students.push(st); H.active=st.id; save(); renderAll(); showQR();
+  const st=newStudent(n.trim()); st.settings.startGreen=true; prizeMigrate(st); H.students.push(st); H.active=st.id; save(); renderAll(); showQR();
 }
 function deleteStudent(){ const st=cur(); if(!st||!confirm(`Delete ${st.name} and all their data? This can't be undone.`)) return; H.students=H.students.filter(s=>s.id!==st.id); H.active=H.students[0]?.id||null; save(); renderAll(); }
 
@@ -472,7 +547,7 @@ function renderPane(){ ({live:renderLive,sched:renderSched,beh:renderBeh,todo:re
 /* ---------- LIVE ---------- */
 const subjOptions = sel => Object.entries(ICONS.subjects).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v.e} ${v.n}</option>`).join('');
 function renderLive(){
-  const st=cur(); if(!st) return;
+  const st=cur(); if(!st) return; setTimeout(renderPrize,0);
   const on=conns[st.id]?.open, list=todaySchedule(st), c=currentItem(list), n=nextItem(list);
   $('liveNow').innerHTML = `<div class="status"><div class="big">${on?'🟢':'⚪'}</div><div><b>${on?'iPad connected':'iPad not connected'}</b><div class="muted">${c?`Now: ${ICONS.subjects[c.icon]?.e||''} ${esc(c.title)} (until ${fmt12(c.end)})`:'No lesson right now'}${n?`<br>Next: ${esc(n.title)} at ${fmt12(n.start)}`:''}</div></div></div>`
     + (on?'':`<button class="btn s" style="margin-top:10px" onclick="showQR()">Show QR code</button>`);
@@ -625,6 +700,7 @@ function printLetter(){
     <div class="key">${Object.values(BEHAVIOUR).map(x=>`<span><i style="background:${x.c}"></i>${x.label} = ${x.words}</span>`).join('')}</div>
     <div class="sess">${sessionStats(st,ds).map(x=>`<div class="ses" style="background:${x.main?BEHAVIOUR[x.main].soft:'#F3EFE7'}"><b>${x.name}</b><span style="font-size:13px">${fmt12(pad(Math.floor(x.a/60))+':'+pad(x.a%60))}–${fmt12(pad(Math.floor(x.b/60))+':'+pad(x.b%60))}</span><div style="font-weight:700;color:${x.main?BEHAVIOUR[x.main].c:'#6B7785'};margin-top:4px">${x.main?BEHAVIOUR[x.main].label:'—'}</div></div>`).join('')}</div>
     ${notes.length?`<h3 style="margin:18px 0 0">Notes from the day</h3><ul>${notes.map(x=>`<li><b>${tm(x.t)}</b> — ${esc(x.note)}</li>`).join('')}</ul>`:''}
+    ${(st.prizes||[]).filter(p=>todayKey(new Date(p.t))===ds).map(p=>`<div class="cm" style="margin-top:14px">🎁 Stayed on green all day and earned a prize capsule: <b>${esc(PZ.BY[p.id].n)}</b></div>`).slice(0,1).join('')}
     <h3 style="margin:18px 0 0">Teacher comment</h3><div class="cm">${esc($('letterComment').value)}</div>
     <div class="sig"><span>${esc(H.teacherName)}${H.room?', '+esc(H.room):''}</span><span>Parent signature: ________________________</span></div></div>`;
   setTimeout(()=>window.print(),100);
@@ -639,6 +715,8 @@ setInterval(()=>{
     log.push({t:Date.now(),level:lvl,note:'',auto:hm}); save();
   });
 },20000);
+const lastReady={};
+setInterval(()=>{ H.students.forEach(st=>{ const r=rewardInfo(st).ready; if(lastReady[st.id]!==r){ lastReady[st.id]=r; sendState(st.id); if(st.id===H.active&&tab==='live') renderPrize(); } }); },20000);
 
 /* ---------- TODO ---------- */
 function renderTodo(){
@@ -680,10 +758,10 @@ setInterval(()=>{ // auto-close
 /* ---------- SETTINGS ---------- */
 function renderSet(){
   const st=cur(), s=st.settings;
-  $('setName').value=st.name; $('setShowB').checked=!!s.showBehaviour; $('setSounds').checked=!!s.sounds; $('setGreen').checked=!!s.startGreen; $('setMins').value=s.openMinutes;
+  $('setName').value=st.name; $('setShowB').checked=!!s.showBehaviour; $('setSounds').checked=!!s.sounds; $('setGreen').checked=!!s.startGreen; $('setMins').value=s.openMinutes; $('setRewards').checked=!!s.rewards; $('setRewMins').value=s.rewardMins??20;
   $('setTeacher').value=H.teacherName; $('setRoom').value=H.room||''; $('setHubSound').checked=!!H.hubSound;
 }
-function saveSettings(){ const st=cur(); st.name=$('setName').value.trim()||st.name; Object.assign(st.settings,{showBehaviour:$('setShowB').checked,sounds:$('setSounds').checked,startGreen:$('setGreen').checked,openMinutes:Math.max(1,+$('setMins').value||3)}); sync(); renderTabs(); }
+function saveSettings(){ const st=cur(); st.name=$('setName').value.trim()||st.name; Object.assign(st.settings,{showBehaviour:$('setShowB').checked,sounds:$('setSounds').checked,startGreen:$('setGreen').checked,openMinutes:Math.max(1,+$('setMins').value||3),rewards:$('setRewards').checked,rewardMins:Math.max(0,Math.min(120,+$('setRewMins').value||0))}); sync(); renderTabs(); }
 function saveHubSettings(){ H.teacherName=$('setTeacher').value.trim()||'Teacher'; H.room=$('setRoom').value.trim(); H.hubSound=$('setHubSound').checked; save(); renderTabs(); H.students.forEach(s=>sendState(s.id)); }
 function exportData(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(H,null,1)],{type:'application/json'})); a.download=`addsupport-backup-${todayKey()}.json`; a.click(); }
 function importData(inp){ const f=inp.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d.students) throw 0; if(!confirm('Replace everything in this hub with the backup?')) return; H=d; save(); location.reload(); }catch(e){ alert('That file is not an Add Support backup.'); } }); }

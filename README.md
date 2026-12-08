@@ -11,6 +11,7 @@ It uses the same connection setup as the Buzzer app (PeerJS), so it works on Git
 | `student.html` | Student app (opened on the iPad from the QR code) |
 | `shared.js` | Shared code: pictures, default timetable, timers, connection settings |
 | `brain.js` | The Teacher Brain notes (neurodiversity research, strategies, NZ links) and its graph view |
+| `prizes.js` | The 200 prize characters, the capsule machine and the collector book |
 | `images/` | Optional pictures (see below). Any missing picture shows an emoji instead. |
 
 ## Setting it up
@@ -46,6 +47,16 @@ Keep the hub open in **one** tab during the day. If the hub is closed, the iPad 
   - **To add or edit notes:** change `brain.js`. Each note is one block, and links are written `[[note-id]]`.
 
 ---
+
+## Prize capsules 🎁
+
+- **Earning one:** if a student stays on **Green all day**, a glittery **Prize time!** button appears on their iPad Home screen near the end of the day (20 minutes before home time by default; change this in Settings).
+- **The machine:** they turn the handle (drag it around, or just tap it). A capsule drops out, they tap it, it pops open and shows a random prize. Rarer prizes come up less often, and the machine prefers prizes they don't have yet.
+- **Rarity:** there are 200 prizes in 10 groups. In each group, 11 are Common, 5 Rare, 3 Epic and 1 Legendary.
+- **Collector book:** the 📖 **Collection** button on the iPad shows 20 prizes per page. Students can sort them, move them around, show the ones still missing as silhouettes, and tap a prize to see it close up with the date they won it. They can also write what made that day great.
+- **Saved on the teacher's computer:** prizes, the book order and notes are stored in the hub, so any iPad that joins as that student loads the same collection. If the iPad is offline when a capsule opens, it sends the prize when it reconnects.
+- **On the hub (Today tab → 🎁 Prize capsule):** see the status, give a bonus capsule, open the student's book, or use the **🧪 Test prize machine** and **🧪 Test collector book** buttons. Test prizes are kept separately and never go into a student's book. **👀 See all 200 prizes** shows the whole set.
+- The end-of-day letter mentions the prize when one was earned that day. You can turn rewards off per student in Settings.
 
 ## Pictures — ChatGPT prompts
 
