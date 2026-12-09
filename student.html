@@ -301,19 +301,26 @@ const $ = id => document.getElementById(id);
 const T = ()=> S.data?.teacherName || 'your teacher';
 
 /* ---------- connection ---------- */
+let DIAG='';
+function diag(t){ DIAG=t; const e=$('diag'); if(e) e.textContent=t; }
 function connect(){
   if(!LINK){ showJoin(); return; }
-  if(typeof Peer==='undefined'){ setStatus(false); setTimeout(connect,4000); return; }
+  if(typeof Peer==='undefined'){ diag("Can't load the connection tool (PeerJS). This computer's network may be blocking unpkg.com and cdn.jsdelivr.net."); setStatus(false); setTimeout(connect,4000); return; }
+  diag('Contacting the connection service…');
   try{ S.peer && S.peer.destroy(); }catch(e){}
   const peer = S.peer = new Peer(undefined, PEER_OPTS);
   peer.on('open', ()=>{
+    diag('Looking for your teacher\'s hub…');
     const conn = peer.connect(ID_PREFIX+LINK.h, {reliable:true});
-    conn.on('open', ()=>{ S.conn=conn; S.lastPong=Date.now(); conn.send({type:'hello', sid:LINK.s}); });
+    conn.on('open', ()=>{ diag(''); S.conn=conn; S.lastPong=Date.now(); conn.send({type:'hello', sid:LINK.s}); });
+    setTimeout(()=>{ if(!conn.open) diag('Found the hub but the connection is blocked (WebRTC). The network may stop these two computers connecting directly.'); },10000);
     conn.on('data', onData);
     conn.on('close', ()=>{ setStatus(false); retry(); });
     conn.on('error', ()=>{ setStatus(false); retry(); });
   });
-  peer.on('error', e=>{ setStatus(false); retry(e && e.type==='peer-unavailable' ? 6000 : 3000); });
+  peer.on('error', e=>{
+    const t=e&&e.type; diag(t==='peer-unavailable'?"Can't find the teacher's hub. Is the hub open on the teacher's computer (green \"Hub ready\")?":t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'?"Can't reach the connection service (0.peerjs.com). The network may be blocking it.":t==='browser-incompatible'?'This browser does not support WebRTC.':'Connection problem: '+(t||e));
+    setStatus(false); retry(e && e.type==='peer-unavailable' ? 6000 : 3000); });
   peer.on('disconnected', ()=>{ try{ peer.reconnect(); }catch(e){} });
 }
 let retryT=null;
@@ -371,6 +378,26 @@ function showJoin(msg){
   if(msg) $('joinMsg').textContent=msg;
   $('ov-join').classList.add('on'); setTimeout(()=>{ if(IS_COMPUTER) $('joinCode').focus(); },100);
 }
+/* ---------- secret exit (computers only): click the student's name, type the word, press Enter ---------- */
+const EXIT_WORD='exit';
+document.addEventListener('click',e=>{
+  if(!IS_COMPUTER || !e.target.closest('#whoName') || document.getElementById('secretExit')) return;
+  const o=document.createElement('div'); o.id='secretExit';
+  o.style.cssText='position:fixed;inset:0;background:rgba(35,49,63,.45);z-index:999;display:flex;align-items:center;justify-content:center';
+  o.innerHTML='<div style="background:#fff;border-radius:20px;padding:22px;width:min(340px,90vw);text-align:center"><input id="secretIn" type="password" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;font-size:22px;padding:12px;border-radius:12px;border:2px solid #E4DED2;text-align:center" aria-label="Teacher word"><div id="secretMsg" style="min-height:22px;margin-top:8px;font-size:15px;color:#6B7785"></div></div>';
+  document.body.appendChild(o); const inp=document.getElementById('secretIn'); inp.focus();
+  const close=()=>o.remove();
+  o.addEventListener('click',ev=>{ if(ev.target===o) close(); });
+  inp.addEventListener('keydown',ev=>{
+    if(ev.key==='Escape') return close();
+    if(ev.key!=='Enter') return;
+    if(inp.value.trim().toLowerCase()===EXIT_WORD){
+      document.getElementById('secretMsg').textContent='Closing…';
+      try{ window.close(); }catch(x){}
+      setTimeout(()=>{ document.getElementById('secretMsg').textContent="It couldn't close itself. Press Alt+F4 to close this window."; },700);
+    } else close();
+  });
+});
 /* ---------- prize capsules (saved on the teacher's computer; this iPad only keeps a copy) ---------- */
 function mergePending(){
   let pend=store.get('as_pz_pending',[]); if(!pend.length||!S.data) return;
@@ -417,7 +444,7 @@ function openPasswords(){ return (S.data?.passwords||[]).filter(p=>p.open && p.u
 
 function renderHome(){
   const el=$('s-home');
-  if(!S.data){ el.innerHTML = `<div class="empty"><span>⏳</span>Connecting to ${esc(T())}…</div>`; return; }
+  if(!S.data){ el.innerHTML = `<div class="empty"><span>⏳</span>Connecting to ${esc(T())}…<div id="diag" style="font-size:17px;margin-top:14px;max-width:640px;margin-left:auto;margin-right:auto">${esc(DIAG)}</div></div>`; return; }
   const list=sched(), m=nowMin(), cur=currentItem(list,m), nxt=nextItem(list,m), b=S.data.breaks;
   let h='';
   if(openPasswords().length) h+=`<div class="pwbanner" onclick="openPw()">🔑 Your password is ready — tap to see it</div>`;

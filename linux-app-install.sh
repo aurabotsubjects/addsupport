@@ -42,7 +42,7 @@ case "$URL" in *\?*) echo "${URL%%\?*}" > "$D/url.base"; [ -f "$D/url.used" ] &&
 B="$(cat "$D/browser")"; K="$(cat "$D/kiosk" 2>/dev/null)"
 # Keep only one window: if it is already open, just stop here
 pgrep -f "user-data-dir=$PROFILE" >/dev/null 2>&1 && exit 0
-FLAGS=(--user-data-dir="$PROFILE" --no-first-run --no-default-browser-check --disable-session-crashed-bubble --noerrdialogs --autoplay-policy=no-user-gesture-required)
+FLAGS=(--user-data-dir="$PROFILE" --no-first-run --no-default-browser-check --disable-session-crashed-bubble --noerrdialogs --autoplay-policy=no-user-gesture-required --disable-features=WebRtcHideLocalIpsWithMdns)
 if [ "$K" = "y" ] || [ "$K" = "Y" ]; then exec "$B" "${FLAGS[@]}" --kiosk "$URL"; else exec "$B" "${FLAGS[@]}" --app="$URL" --start-maximized; fi
 L
 chmod +x "$APP/launch.sh"
