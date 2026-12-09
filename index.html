@@ -387,21 +387,32 @@ const save = ()=> store.set('as_hub', H);
 const cur = ()=> H.students.find(s=>s.id===H.active);
 
 /* ---------- peer hub ---------- */
+let peerOpenAt=0, hubTick=Date.now();
 function startPeer(){
-  if(typeof Peer==='undefined'){ $('hubstat').textContent='⚠️ Connection library blocked — check internet'; return; }
+  if(typeof Peer==='undefined'){ $('hubstat').textContent='⚠️ Connection library blocked — check internet'; setTimeout(()=>{ if(typeof Peer!=='undefined') startPeer(); },5000); return; }
   try{ peer && peer.destroy(); }catch(e){}
-  peer = new Peer(ID_PREFIX+H.hubId, PEER_OPTS);
-  peer.on('open', ()=> $('hubstat').textContent='🟢 Hub ready');
-  peer.on('disconnected', ()=>{ $('hubstat').textContent='Reconnecting…'; setTimeout(()=>{ try{peer.reconnect();}catch(e){} },1500); });
+  const mine = peer = new Peer(ID_PREFIX+H.hubId, PEER_OPTS);
+  peer.on('open', ()=>{ if(peer===mine){ peerOpenAt=Date.now(); $('hubstat').textContent='🟢 Hub ready'; } });
+  peer.on('disconnected', ()=>{ if(peer!==mine) return; $('hubstat').textContent='Reconnecting…'; setTimeout(()=>{ if(peer===mine) try{mine.reconnect();}catch(e){} },1500); });
+  peer.on('close', ()=>{ if(peer===mine){ $('hubstat').textContent='Reconnecting…'; setTimeout(()=>{ if(peer===mine) startPeer(); },3000); } });
   peer.on('error', e=>{
-    if(e.type==='unavailable-id'){ $('hubstat').innerHTML='⚠️ The hub is already open in another tab or window. Close the other one, then refresh.'; return; }
-    if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){ $('hubstat').textContent='Reconnecting…'; setTimeout(startPeer,4000); }
+    if(peer!==mine) return;
+    if(e.type==='unavailable-id'){ $('hubstat').innerHTML='⏳ Reconnecting… (if this stays, the hub may be open in another tab or window)'; setTimeout(()=>{ if(peer===mine) startPeer(); },8000); return; }
+    if(e.type!=='peer-unavailable' && e.type!=='webrtc'){ $('hubstat').textContent='Reconnecting…'; setTimeout(()=>{ if(peer===mine) startPeer(); },4000); }
   });
   peer.on('connection', conn=>{
     conn.on('data', d=>onData(conn,d));
     conn.on('close', ()=>{ if(conn.sid && conns[conn.sid]===conn){ delete conns[conn.sid]; logAct(conn.sid,'iPad disconnected'); renderTabs(); if(conn.sid===H.active) renderLive(); } });
   });
 }
+/* Keeps the hub reachable: after the Mac sleeps or the wifi drops, register again automatically. */
+setInterval(()=>{
+  const now=Date.now(), drift=now-hubTick; hubTick=now;
+  const bad = !peer || peer.destroyed || peer.disconnected || !peer.open;
+  if(bad && typeof Peer!=='undefined' && now-peerOpenAt>15000){ startPeer(); return; }
+  if(drift>45000 && peer){ startPeer(); } /* woke from sleep: take a fresh registration */
+},10000);
+window.addEventListener('online', ()=>setTimeout(()=>{ if(!peer||peer.destroyed||peer.disconnected||!peer.open) startPeer(); },1000));
 function onData(conn,d){
   if(!d||!d.type) return;
   if(d.type==='ping'){ try{conn.send({type:'pong'});}catch(e){} return; }

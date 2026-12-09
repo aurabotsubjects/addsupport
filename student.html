@@ -303,37 +303,56 @@ const T = ()=> S.data?.teacherName || 'your teacher';
 /* ---------- connection ---------- */
 let DIAG='';
 function diag(t){ DIAG=t; const e=$('diag'); if(e) e.textContent=t; }
+let connTok=0, failN=0, lastTry=0, lastTick=Date.now();
 function connect(){
   if(!LINK){ showJoin(); return; }
-  if(typeof Peer==='undefined'){ diag("Can't load the connection tool (PeerJS). This computer's network may be blocking unpkg.com and cdn.jsdelivr.net."); setStatus(false); setTimeout(connect,4000); return; }
+  lastTry=Date.now();
+  if(typeof Peer==='undefined'){ diag("Can't load the connection tool (PeerJS). This computer's network may be blocking unpkg.com and cdn.jsdelivr.net."); setStatus(false); retry(); return; }
+  const tok=++connTok;
   diag('Contacting the connection service…');
+  S.conn=null;
   try{ S.peer && S.peer.destroy(); }catch(e){}
   const peer = S.peer = new Peer(undefined, PEER_OPTS);
   peer.on('open', ()=>{
+    if(tok!==connTok) return;
     diag('Looking for your teacher\'s hub…');
     const conn = peer.connect(ID_PREFIX+LINK.h, {reliable:true});
-    conn.on('open', ()=>{ diag(''); S.conn=conn; S.lastPong=Date.now(); conn.send({type:'hello', sid:LINK.s}); });
-    setTimeout(()=>{ if(!conn.open) diag('Found the hub but the connection is blocked (WebRTC). The network may stop these two computers connecting directly.'); },10000);
-    conn.on('data', onData);
-    conn.on('close', ()=>{ setStatus(false); retry(); });
-    conn.on('error', ()=>{ setStatus(false); retry(); });
+    conn.on('open', ()=>{ if(tok!==connTok) return; failN=0; diag(''); S.conn=conn; S.lastPong=Date.now(); conn.send({type:'hello', sid:LINK.s}); });
+    setTimeout(()=>{ if(tok===connTok && !conn.open){ diag('Found the hub but the connection is blocked (WebRTC). The network may stop these two computers connecting directly.'); retry(); } },12000);
+    conn.on('data', d=>{ if(tok===connTok) onData(d); });
+    conn.on('close', ()=>{ if(tok!==connTok) return; setStatus(false); retry(); });
+    conn.on('error', ()=>{ if(tok!==connTok) return; setStatus(false); retry(); });
   });
   peer.on('error', e=>{
+    if(tok!==connTok) return;
     const t=e&&e.type; diag(t==='peer-unavailable'?"Can't find the teacher's hub. Is the hub open on the teacher's computer (green \"Hub ready\")?":t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'?"Can't reach the connection service (0.peerjs.com). The network may be blocking it.":t==='browser-incompatible'?'This browser does not support WebRTC.':'Connection problem: '+(t||e));
-    setStatus(false); retry(e && e.type==='peer-unavailable' ? 6000 : 3000); });
-  peer.on('disconnected', ()=>{ try{ peer.reconnect(); }catch(e){} });
+    setStatus(false); retry(); });
+  peer.on('disconnected', ()=>{ if(tok===connTok) try{ peer.reconnect(); }catch(e){} });
 }
+/* Never gives up: tries again quickly at first, then every 30 seconds for as long as it takes. */
 let retryT=null;
-function retry(ms=3000){ clearTimeout(retryT); retryT=setTimeout(connect, ms); }
+function retry(ms){
+  clearTimeout(retryT);
+  if(ms==null){ const D=[2000,3000,5000,8000,15000,30000]; ms=D[Math.min(failN,D.length-1)]; failN++; }
+  retryT=setTimeout(connect, ms);
+}
+/* Safety net: if we are offline and nothing has been tried for a while, try again. */
+setInterval(()=>{
+  const now=Date.now(), drift=now-lastTick; lastTick=now;
+  const up = S.conn && S.conn.open;
+  if(drift>20000){ /* the computer was asleep */ failN=0; if(!up || drift>60000){ retry(300); return; } }
+  if(!up && now-lastTry>35000) connect();
+},5000);
+window.addEventListener('online', ()=>{ failN=0; if(!(S.conn&&S.conn.open)) retry(300); });
 function send(obj){
   if(S.conn && S.conn.open){ try{ S.conn.send(obj); return true; }catch(e){} }
   // keep it for when we reconnect
-  const q=store.get('as_queue',[]); q.push(obj); store.set('as_queue',q.slice(-30)); return false;
+  const q=store.get('as_queue',[]); q.push(obj); store.set('as_queue',q.slice(-300)); return false;
 }
 function flushQueue(){ store.get('as_pz_pending',[]).forEach(p=>{ if(S.conn&&S.conn.open) try{S.conn.send({type:'prize',...p});}catch(e){} }); const q=store.get('as_queue',[]).filter(o=>o.type!=='prize'); store.set('as_queue',[]); q.forEach(o=>send(o)); }
 function setStatus(on){
   S.online=on; $('dot').classList.toggle('on',on);
-  $('offline').textContent = on ? '' : (S.data ? 'not connected' : 'connecting…');
+  $('offline').textContent = on ? '' : (S.data ? 'offline – all saved, reconnecting…' : 'connecting…');
 }
 setInterval(()=>{ // heartbeat
   if(S.conn && S.conn.open){ send({type:'ping'}); if(Date.now()-S.lastPong>25000){ setStatus(false); retry(100); } }
