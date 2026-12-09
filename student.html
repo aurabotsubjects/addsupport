@@ -202,6 +202,10 @@ nav button.on{background:var(--teal-soft);color:var(--ink)}
 .join{max-width:560px}
 .join .e{font-size:90px}
 .join p{font-size:24px;color:var(--muted)}
+.jform{display:flex;gap:10px;margin-top:18px}
+.jform input{flex:1;min-width:0;font:inherit;font-size:26px;padding:14px 18px;border-radius:16px;border:2px solid var(--line);text-align:center;letter-spacing:.06em}
+.jform button{font:inherit;font-size:24px;font-weight:600;padding:14px 26px;border-radius:16px;background:var(--teal);color:#fff}
+.jerr{color:var(--peach);font-size:18px;min-height:26px;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:16px 26px;border-radius:16px;font-size:20px;opacity:0;transition:.3s;z-index:90;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .empty{padding:40px;text-align:center;font-size:24px;color:var(--muted)}
@@ -265,12 +269,24 @@ nav button.on{background:var(--teal-soft);color:var(--ink)}
 <div class="ov" id="ov-breathe"><button class="x" onclick="stopBreathe()">✕</button><h1>Square breathing</h1><p class="sub">Follow the circle</p><div class="breathe" id="breatheBall">Breathe in</div><p class="sub" id="breatheCount" style="margin-top:20px"></p></div>
 <div class="ov" id="ov-alert"><div class="alertcard"><div class="e" id="alertIcon">🔔</div><div class="sub" id="alertFrom"></div><p id="alertText"></p><button class="sendbtn" id="alertOk" onclick="closeOv('alert')">OK, got it</button></div></div>
 <div class="ov" id="ov-pw"><button class="x" onclick="closeOv('pw')">✕</button><h1>🔑 My passwords</h1><div id="pwBody"></div></div>
-<div class="ov" id="ov-join"><div class="join"><div class="e">📷</div><h1>Scan the QR code</h1><p>Ask your teacher to show the QR code on their computer, then scan it with the iPad camera.</p><p id="joinMsg"></p></div></div>
+<div class="ov" id="ov-join"><div class="join"><div class="e" id="joinIcon">📷</div><h1 id="joinTitle">Scan the QR code</h1><p id="joinHow">Ask your teacher to show the QR code on their computer, then scan it with the iPad camera.</p><p id="joinMsg"></p>
+  <p style="font-size:19px;margin-bottom:0" id="joinOr">No camera? Type the join code from your teacher's screen:</p>
+  <form class="jform" onsubmit="event.preventDefault();joinWithCode($('joinCode').value)"><input id="joinCode" placeholder="e.g. ab12cd34-xy98zw7" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Join</button></form>
+  <div class="jerr" id="joinErr"></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 /* ============ STUDENT APP ============ */
 const P = new URLSearchParams(location.search);
+// On a computer (mouse, no touch screen) the join screen asks for a code instead of a QR scan
+const IS_COMPUTER = !(navigator.maxTouchPoints>0) && matchMedia('(pointer:fine)').matches;
+function joinWithCode(txt){
+  txt=String(txt||'').trim(); let h,s;
+  try{ if(/student\.html|\?h=/.test(txt)){ const u=new URL(txt, location.href); h=u.searchParams.get('h'); s=u.searchParams.get('s'); } }catch(e){}
+  if(!h){ const m=txt.replace(/\s+/g,'').match(/^([a-z0-9]{4,12})[-–_.]([a-z0-9]{4,12})$/i); if(m){ h=m[1].toLowerCase(); s=m[2].toLowerCase(); } }
+  if(!h||!s){ $('joinErr').textContent='That code doesn\'t look right. It has two parts with a dash in the middle.'; return; }
+  store.set('as_link',{h,s}); location.reload();
+}
 const LINK = (P.get('h') && P.get('s')) ? {h:P.get('h'), s:P.get('s')} : store.get('as_link', null);
 if(P.get('h') && P.get('s')){ store.set('as_link', LINK); history.replaceState(null,'',location.pathname); }
 
@@ -286,7 +302,7 @@ const T = ()=> S.data?.teacherName || 'your teacher';
 
 /* ---------- connection ---------- */
 function connect(){
-  if(!LINK){ $('ov-join').classList.add('on'); return; }
+  if(!LINK){ showJoin(); return; }
   if(typeof Peer==='undefined'){ setStatus(false); setTimeout(connect,4000); return; }
   try{ S.peer && S.peer.destroy(); }catch(e){}
   const peer = S.peer = new Peer(undefined, PEER_OPTS);
@@ -321,7 +337,7 @@ function onData(d){
   if(!d || !d.type) return;
   S.lastPong = Date.now();
   if(d.type==='pong') return;
-  if(d.type==='unknown'){ $('joinMsg').textContent='This iPad needs a new QR code from your teacher.'; $('ov-join').classList.add('on'); store.set('as_link',null); return; }
+  if(d.type==='unknown'){ store.set('as_link',null); showJoin(IS_COMPUTER?'This computer needs a new join code from your teacher.':'This iPad needs a new QR code from your teacher.'); return; }
   if(d.type==='state'){
     const before = S.data;
     S.data = d.data; mergePending(); store.set('as_cache_'+LINK.s, S.data);
@@ -350,6 +366,11 @@ function onData(d){
   if(d.type==='clearTimer'){ S.push=null; store.set('as_push',null); if(S.timer?.kind==='push') closeOv('timer'); renderHome(); }
 }
 
+function showJoin(msg){
+  if(IS_COMPUTER){ $('joinIcon').textContent='💻'; $('joinTitle').textContent='Join your teacher'; $('joinHow').textContent='Ask your teacher for the join code (it is under the QR code on their computer), or open the student link they give you.'; $('joinOr').textContent='Join code:'; }
+  if(msg) $('joinMsg').textContent=msg;
+  $('ov-join').classList.add('on'); setTimeout(()=>{ if(IS_COMPUTER) $('joinCode').focus(); },100);
+}
 /* ---------- prize capsules (saved on the teacher's computer; this iPad only keeps a copy) ---------- */
 function mergePending(){
   let pend=store.get('as_pz_pending',[]); if(!pend.length||!S.data) return;

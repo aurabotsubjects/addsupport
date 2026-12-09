@@ -50,6 +50,8 @@ header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var
 .card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
 .card h3{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px}
 .card h3 .r{margin-left:auto;display:flex;gap:6px}
+.jcode{margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:12px;font-size:13px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.jcode b#qrCode{font-size:24px;letter-spacing:.08em;font-family:ui-monospace,Menlo,monospace;user-select:all}
 .pzcard{background:linear-gradient(135deg,#FFFBF0,#F6F0FF)}
 .pzstat{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .pzstat .big{font-size:34px}
@@ -354,11 +356,12 @@ a.wl:hover{background:#DAD5F0}
 </div>
 
 <div class="modal" id="qrModal" onclick="if(event.target===this)this.classList.remove('on')"><div class="mbox">
-  <h2 style="margin:0">Connect <span id="qrName"></span>'s iPad</h2>
-  <p class="muted">Scan with the iPad camera. Then tap Share → <b>Add to Home Screen</b> so it opens like an app and reconnects by itself.</p>
+  <h2 style="margin:0">Connect <span id="qrName"></span>'s iPad or computer</h2>
+  <p class="muted"><b>iPad:</b> scan with the camera, then tap Share → <b>Add to Home Screen</b> so it opens like an app and reconnects by itself.</p>
   <div id="qrWarn"></div>
   <div class="qr" id="qr"></div>
   <div class="link" id="qrLink"></div>
+  <div class="jcode"><span class="muted">💻 <b>Computer</b> (Linux, Windows, Mac or Chromebook): open the link above, or open <b>student.html</b> and type this join code:</span><b id="qrCode"></b></div>
   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" onclick="navigator.clipboard.writeText($('qrLink').textContent);toast('Link copied')">Copy link</button><button class="btn p" onclick="$('qrModal').classList.remove('on')">Done</button></div>
 </div></div>
 
@@ -525,7 +528,7 @@ function showQR(){
   const st=cur(); if(!st){ addStudent(); return; }
   $('qrName').textContent=st.name; const url=studentURL(st);
   $('qrWarn').innerHTML = location.protocol==='file:' ? `<div class="warn">⚠️ This hub is open as a file on your computer, so the iPad can't reach this link. Open the hub from your GitHub Pages address instead (e.g. <b>aurabotsubjects.github.io/addsupport</b>).</div>` : '';
-  makeQR($('qr'),url,260); $('qrLink').textContent=url; $('qrModal').classList.add('on');
+  makeQR($('qr'),url,260); $('qrLink').textContent=url; $('qrCode').textContent=H.hubId+'-'+st.id; $('qrModal').classList.add('on');
 }
 
 /* ---------- tabs ---------- */

@@ -12,6 +12,7 @@ It uses the same connection setup as the Buzzer app (PeerJS), so it works on Git
 | `shared.js` | Shared code: pictures, default timetable, timers, connection settings |
 | `brain.js` | The Teacher Brain notes (neurodiversity research, strategies, NZ links) and its graph view |
 | `prizes.js` | The 200 prize characters, the capsule machine and the collector book |
+| `linux-setup.sh` | Optional: sets up a Linux classroom computer as a student screen |
 | `images/` | Optional pictures (see below). Any missing picture shows an emoji instead. |
 
 ## Setting it up
@@ -47,6 +48,31 @@ Keep the hub open in **one** tab during the day. If the hub is closed, the iPad 
   - **To add or edit notes:** change `brain.js`. Each note is one block, and links are written `[[note-id]]`.
 
 ---
+
+## Using a computer instead of an iPad (Linux, Windows, Mac, Chromebook)
+
+The student screen is just a web page, so any computer with Chrome, Chromium, Edge or Firefox can use it. It saves the student's link, so it reconnects by itself after the first time.
+
+- **Quickest way:** on the hub, click **Connect iPad** for the student. Under the QR code is the student link and a **join code** (like `ab12cd34-xy98zw7`). On the computer, open the link, or open `student.html` and type the join code.
+- **Linux classroom computer (recommended):** copy `linux-setup.sh` to the computer, open a Terminal and run:
+  `bash linux-setup.sh "PASTE-THE-STUDENT-LINK"`
+  The script:
+  - adds an **Add Support** icon to the app menu and Desktop;
+  - opens it in its own window, or full-screen kiosk if you choose that;
+  - can open it automatically at login;
+  - can stop the screen going blank.
+
+  It installs nothing system-wide and needs no password. Chromium works best (`sudo apt install chromium`).
+- **Switching students:** open the other student's link on that computer. The new link replaces the old one.
+- Prizes, notes and everything else are still saved on the teacher hub, so a student can use the iPad one day and the computer the next and see the same things.
+
+## Student screen as a desktop app (Linux)
+
+`linux-app-install.sh` puts an **Add Support** icon on the Linux Desktop and in the app menu. Double-click it and the student screen opens as its own window.
+
+1. Make sure Chrome or Chromium is installed (`sudo apt install chromium`).
+2. Run `bash linux-app-install.sh "STUDENT-LINK"` (or send it with Linux Access and press ▶ Run, pasting the link in the box). Answer the questions: full screen or window, open at login, no screen blanking.
+3. After the first launch the app remembers the student. Right-click the icon and choose **Change student** to join a different one.
 
 ## Prize capsules 🎁
 
